@@ -1,0 +1,42 @@
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Django local files
+db.sqlite3
+media/
+staticfiles/
+
+# Logs
+*.log
+logs/
+
+# Database backups
+*.dump
+*.backup
+database/backups/
+
+# Trained ML model files
+*.pkl
+*.joblib
+
+# Editor and Windows files
+.vscode/
+Thumbs.db
+Desktop.ini
