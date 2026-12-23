@@ -5,7 +5,7 @@
 | Item | Details |
 |---|---|
 | Version | 1.0 (Draft) |
-| Date | 22 December 2026 |
+| Date | 23 December 2026 |
 | Prepared by | Sakshi Burse, MCA Internship Trainee |
 | Organisation | Easy2IT |
 | Status | Waiting for mentor review |
