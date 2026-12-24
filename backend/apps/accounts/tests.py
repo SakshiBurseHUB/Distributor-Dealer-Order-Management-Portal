@@ -108,3 +108,24 @@ class PermissionTests(TestCase):
         for role in set(Role) - {Role.SUPER_ADMIN, Role.COMPANY_ADMIN}:
             self.log_in_as(role)
             self.assertEqual(self.client.get(self.url).status_code, 403)
+
+class DashboardTests(TestCase):
+    def open_home_as(self, role):
+        person = User.objects.create_user(
+            email=f"{role.lower()}@example.com", password=PASSWORD,
+            full_name=role.label, role=role,
+        )
+        self.client.force_login(person)
+        return self.client.get(reverse("accounts:home"))
+
+    def test_every_role_has_cards(self):
+        for role in Role:
+            self.assertTrue(self.open_home_as(role).context["cards"])
+
+    def test_admin_sees_user_counts(self):
+        self.assertContains(self.open_home_as(Role.COMPANY_ADMIN), "Total users")
+
+    def test_dealer_cannot_see_admin_data(self):
+        response = self.open_home_as(Role.DEALER)
+        self.assertNotContains(response, "Total users")
+        self.assertNotContains(response, reverse("accounts:user_list"))

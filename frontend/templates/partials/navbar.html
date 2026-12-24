@@ -1,12 +1,11 @@
-<nav class="navbar top-bar px-3">
-    <a class="navbar-brand text-white" href="{% url 'accounts:home' %}">Order Portal</a>
-    <div class="d-flex align-items-center gap-3">
-        {% if user.can_view_users %}
-            <a class="link-light" href="{% url 'accounts:user_list' %}">Users</a>
-        {% endif %}
-        <form method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-light btn-sm hover-btn">Log out</button>
-        </form>
+<header class="top-header d-flex align-items-center gap-3 px-4 py-2">
+    <button class="btn btn-outline-primary d-lg-none" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#sidebar">Menu</button>
+    <div class="ms-auto text-end small">
+        <strong>{{ user.full_name }}</strong><br>{{ user.get_role_display }}
     </div>
-</nav>
+    <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary btn-sm">Log out</button>
+    </form>
+</header>

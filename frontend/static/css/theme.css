@@ -35,3 +35,21 @@ body { background: var(--page-bg); }
 @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
 }
+
+.app-shell { min-height: 100vh; }
+.app-main { min-width: 0; }
+.sidebar { width: 240px; flex-shrink: 0; --bs-offcanvas-width: 240px; }
+.app-shell .sidebar { background-color: var(--navy) !important; }
+.side-link { display: block; padding: .65rem .9rem; border-radius: 6px;
+    color: #CBD5E1; text-decoration: none; transition: transform .2s; }
+.side-link:hover { color: #fff; transform: translateX(4px); }
+.side-link.active { background: var(--primary); color: #fff; }
+.top-header { background: #fff; border-bottom: 1px solid #D1D5DB; }
+.hover-lift { transition: transform .2s, box-shadow .2s; }
+.hover-lift:hover { transform: translateY(-4px); box-shadow: 0 8px 20px #0b1f3a24; }
+.route-light { max-width: none; }
+.route-light .truck span:first-child { background: var(--navy); }
+.route-light .truck span:last-child { background: var(--primary); }
+.route-light .truck::before, .route-light .truck::after {
+    background: #fff; border-color: var(--navy); }
+.route-light .labels { color: #4B5563; }

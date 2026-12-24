@@ -7,6 +7,7 @@ from django.views.generic import ListView
 
 from .models import User
 from .permissions import RoleRequiredMixin
+from .services import get_dashboard_cards
 
 
 class UserLoginView(LoginView):
@@ -17,7 +18,8 @@ class UserLoginView(LoginView):
 
 @login_required
 def home(request):
-    return render(request, "accounts/home.html")
+    context = {"cards": get_dashboard_cards(request.user)}
+    return render(request, "accounts/home.html", context)
 
 class UserListView(RoleRequiredMixin, ListView):
     allowed_roles = User.USER_LIST_ROLES

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell d-lg-flex">
+    {% include "partials/sidebar.html" %}
+    <div class="flex-grow-1 app-main">
+        {% include "partials/navbar.html" %}
+        <main class="p-4">{% block page %}{% endblock %}</main>
+    </div>
+</div>
+{% endblock %}

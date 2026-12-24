@@ -1,0 +1,18 @@
+<aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+        <span class="h5 text-white mb-0">Order Portal</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                data-bs-target="#sidebar" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-3">
+        <span class="h5 text-white d-none d-lg-block mb-4">Order Portal</span>
+        {% with page=request.resolver_match.url_name %}
+        <a class="side-link {% if page == 'home' %}active{% endif %}"
+           href="{% url 'accounts:home' %}">Dashboard</a>
+        {% if user.can_view_users %}
+        <a class="side-link {% if page == 'user_list' %}active{% endif %}"
+           href="{% url 'accounts:user_list' %}">Users</a>
+        {% endif %}
+        {% endwith %}
+    </div>
+</aside>

@@ -1,11 +1,23 @@
-{% extends "base.html" %}
-
-{% block content %}
-{% include "partials/navbar.html" %}
-<main class="container py-4">
-    <div class="card card-body anim-rise">
-        <h1 class="h4">Welcome, {{ user.full_name }}</h1>
-        <p class="mb-0">Your role: <strong>{{ user.get_role_display }}</strong></p>
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard | Order Portal{% endblock %}
+{% block page %}
+<h1 class="h4 brand mb-3">Dashboard</h1>
+<div class="row g-3">
+    {% for card in cards %}
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-body h-100 anim-rise hover-lift">
+            <span class="small">{{ card.title }}</span>
+            <span class="fs-2 fw-bold brand">{{ card.value }}</span>
+            <span class="small text-muted">{{ card.note }}</span>
+        </div>
     </div>
-</main>
+    {% endfor %}
+</div>
+<section class="card card-body mt-3 anim-rise">
+    <h2 class="h6 brand">Order journey</h2>
+    <div class="route route-light">
+        <div class="truck" aria-hidden="true"><span></span><span></span></div>
+        <div class="labels"><span>Order</span><span>Packing</span><span>Dispatch</span><span>Delivery</span></div>
+    </div>
+</section>
 {% endblock %}
