@@ -43,3 +43,43 @@ class UserTests(TestCase):
         })
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(email="sales@example.com").exists())
+
+class LoginTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="ravi@example.com", password=PASSWORD,
+            full_name="Ravi Kumar", role=Role.DEALER,
+        )
+        self.login_url = reverse("accounts:login")
+        self.home_url = reverse("accounts:home")
+
+    def log_in(self, password=PASSWORD):
+        data = {"username": "ravi@example.com", "password": password}
+        return self.client.post(self.login_url, data)
+
+    def test_login_page_opens(self):
+        self.assertContains(self.client.get(self.login_url), "Sign in")
+
+    def test_home_needs_login(self):
+        response = self.client.get(self.home_url)
+        self.assertRedirects(response, f"{self.login_url}?next={self.home_url}")
+
+    def test_correct_login_shows_role(self):
+        self.assertRedirects(self.log_in(), self.home_url)
+        self.assertContains(self.client.get(self.home_url), "Dealer")
+
+    def test_wrong_password_shows_error(self):
+        response = self.log_in("wrong-password")
+        self.assertContains(response, "Email or password is incorrect.")
+
+    def test_inactive_user_cannot_log_in(self):
+        self.user.is_active = False
+        self.user.save()
+        self.log_in()
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logout(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("accounts:logout"))
+        self.assertRedirects(response, self.login_url)
+        self.assertNotIn("_auth_user_id", self.client.session)

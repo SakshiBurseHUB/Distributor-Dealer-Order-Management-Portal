@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar top-bar px-3">
+    <span class="navbar-brand text-white">Order Portal</span>
+    <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-light btn-sm hover-btn">Log out</button>
+    </form>
+</nav>
+<main class="container py-4">
+    <div class="card card-body anim-rise">
+        <h1 class="h4">Welcome, {{ user.full_name }}</h1>
+        <p class="mb-0">Your role: <strong>{{ user.get_role_display }}</strong></p>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Order Portal{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<main class="login-wrap">
+    <div class="card login-card anim-rise">
+        <div class="card-body p-4">
+            <h1 class="h3 brand">Order Portal</h1>
+            <p class="text-muted small">Distributor &amp; Dealer Order Management</p>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }} *</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 hover-btn">Sign in</button>
+            </form>
+        </div>
+    </div>
+    <div class="route">
+        <div class="truck" aria-hidden="true"><span></span><span></span></div>
+        <div class="labels"><span>Order</span><span>Dispatch</span><span>Delivery</span></div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,37 @@
+:root { --navy: #0B1F3A; --primary: #1D4ED8; --page-bg: #F4F7FB; }
+body { background: var(--page-bg); }
+.brand { color: var(--navy); font-weight: 700; }
+.top-bar { background: var(--navy); }
+.btn-primary { --bs-btn-bg: var(--primary); --bs-btn-hover-bg: #1E40AF; min-height: 44px; }
+
+.login-page { background: var(--navy); }
+.login-wrap { min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2rem; padding: 1.5rem; }
+.login-card, .route { width: 100%; max-width: 400px; }
+
+/* Delivery truck */
+.route { position: relative; height: 64px; }
+.truck { position: absolute; left: 40%; bottom: 24px; width: 56px; height: 30px;
+    animation: drive 6s ease-in-out infinite alternate; }
+.truck span:first-child { position: absolute; left: 0; bottom: 6px; width: 36px;
+    height: 24px; border-radius: 3px; background: #DBEAFE; }
+.truck span:last-child { position: absolute; left: 38px; bottom: 6px; width: 18px;
+    height: 16px; border-radius: 2px 8px 2px 2px; background: #60A5FA; }
+.truck::before, .truck::after { content: ""; position: absolute; bottom: 0;
+    width: 12px; height: 12px; border-radius: 50%; background: var(--navy);
+    border: 2px solid #fff; z-index: 1; }
+.truck::before { left: 5px; }
+.truck::after { left: 40px; }
+.labels { position: absolute; left: 0; right: 0; bottom: 0; display: flex;
+    justify-content: space-between; color: #CBD5E1; font-size: .8rem;
+    border-top: 2px dashed #64748B; }
+
+.anim-rise { animation: rise .6s ease-out backwards; }
+.hover-btn { transition: transform .15s; }
+.hover-btn:hover { transform: translateY(-2px); }
+.focus-glow:focus { box-shadow: 0 0 0 3px #93C5FD; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes drive { from { left: 0; } to { left: calc(100% - 56px); } }
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}
