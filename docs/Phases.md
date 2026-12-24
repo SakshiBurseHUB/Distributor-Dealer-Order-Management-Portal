@@ -12,17 +12,17 @@
 - [x] 1.1 Create folders, set up Git and push to GitHub
 - [x] 1.2 Prepare `PRD.md` and `Memory.md`
 - [x] 1.3 Prepare `Phases.md`
-- [ ] 1.4 Write `Architecture.md`
-- [ ] 1.5 Write `Design.md`, `Rules.md` and `README.md`
-- [ ] 1.6 Design the database and ER diagram
+- [x] 1.4 Write `Architecture.md`
+- [x] 1.5 Write `Design.md`, `Rules.md` and `README.md`
+- [x] 1.6 Plan tables inside each Django module (mentor's direction)
 
-**Done when:** Documents and database design are reviewed.
+**Done when:** Documents are ready.
 
 ## Phase 2: Django Setup and Security
 
-- [ ] 2.1 Create the virtual environment and Django project
-- [ ] 2.2 Connect PostgreSQL using `.env`
-- [ ] 2.3 Create the custom user model and seven roles, then run the first migration
+- [x] 2.1 Create the virtual environment and Django project
+- [x] 2.2 Connect PostgreSQL using `.env`
+- [x] 2.3 Create the custom user model and seven roles, then run the first migration
 - [ ] 2.4 Build login and logout
 - [ ] 2.5 Add role-based permissions
 - [ ] 2.6 Create the base template and role dashboards
@@ -139,7 +139,7 @@ Other P2 and P3 features are added only if time remains.
 - [ ] 13.2 Check security, database indexes and slow queries
 - [ ] 13.3 Deploy to a Linux or cloud server
 - [ ] 13.4 Test database backup and recovery
-- [ ] 13.5 Prepare the testing report and deployment guide
+- [ ] 13.5 Prepare the testing report, ER diagram and deployment guide
 - [ ] 13.6 Finish the user manual, `README.md` and presentation
 
 **Done when:** The project is deployed, documented and ready for demonstration.
