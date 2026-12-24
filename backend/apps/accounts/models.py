@@ -41,6 +41,16 @@ class User(AbstractBaseUser, PermissionsMixin):
             )
         ]
 
+            # Roles that can view the user list (Super Admin is always allowed)
+    USER_LIST_ROLES = (Role.COMPANY_ADMIN,)
+
+    def has_role(self, *roles):
+        return self.role == Role.SUPER_ADMIN or self.role in roles
+
+    @property
+    def can_view_users(self):
+        return self.has_role(*self.USER_LIST_ROLES)
+
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
         super().save(*args, **kwargs)

@@ -83,3 +83,28 @@ class LoginTests(TestCase):
         response = self.client.post(reverse("accounts:logout"))
         self.assertRedirects(response, self.login_url)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+class PermissionTests(TestCase):
+    def setUp(self):
+        self.url = reverse("accounts:user_list")
+
+    def log_in_as(self, role):
+        person = User.objects.create_user(
+            email=f"{role.lower()}@example.com", password=PASSWORD,
+            full_name=role.label, role=role,
+        )
+        self.client.force_login(person)
+
+    def test_visitor_goes_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{reverse('accounts:login')}?next={self.url}")
+
+    def test_allowed_roles_can_open(self):
+        for role in (Role.SUPER_ADMIN, Role.COMPANY_ADMIN):
+            self.log_in_as(role)
+            self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    def test_other_roles_are_blocked(self):
+        for role in set(Role) - {Role.SUPER_ADMIN, Role.COMPANY_ADMIN}:
+            self.log_in_as(role)
+            self.assertEqual(self.client.get(self.url).status_code, 403)
