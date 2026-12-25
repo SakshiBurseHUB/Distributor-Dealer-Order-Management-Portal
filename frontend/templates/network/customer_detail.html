@@ -2,6 +2,7 @@
 {% block title %}{{ customer.code }} | Order Portal{% endblock %}
 {% block page %}
 <a href="{{ list_url }}">Back to list</a>
+{% if customer.customer_type == 'DISTRIBUTOR' %}<a class="ms-3" href="{% url 'network:documents' customer.pk %}">Documents</a>{% endif %}
 <h1 class="h4 brand my-3">{{ customer.company_name }}
     {% include "network/status_badge.html" with item=customer %}</h1>
 

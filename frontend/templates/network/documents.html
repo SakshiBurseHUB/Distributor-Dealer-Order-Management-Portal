@@ -1,0 +1,65 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Documents | Order Portal{% endblock %}
+{% block page %}
+{% if is_admin %}
+<a href="{% url 'network:distributor_detail' customer.pk %}">Back to distributor</a>
+{% else %}
+<a href="{% url 'accounts:home' %}">Back to dashboard</a>
+{% endif %}
+<h1 class="h4 brand my-3">Documents: {{ customer.company_name }} ({{ customer.code }})</h1>
+
+{% if not is_admin %}
+<form method="post" enctype="multipart/form-data" class="card card-body anim-rise mb-3">
+    {% csrf_token %}
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="{{ form.document_type.id_for_label }}">Document type *</label>
+            {{ form.document_type }}
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="{{ form.file.id_for_label }}">File (PDF, JPG or PNG, max 5 MB) *</label>
+            {{ form.file }}
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary hover-btn w-100">Upload</button>
+        </div>
+    </div>
+    {% for field in form %}{% for error in field.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}{% endfor %}
+</form>
+{% endif %}
+
+<div class="card table-responsive anim-rise">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>Type</th><th>File</th><th>Uploaded</th><th>Status</th><th>Review note</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for doc in documents %}
+            <tr>
+                <td>{{ doc.get_document_type_display }}</td>
+                <td>{{ doc.original_name }}</td>
+                <td>{{ doc.uploaded_at|date:"d-m-Y H:i" }}</td>
+                <td><span class="badge {% if doc.status == 'VERIFIED' %}text-bg-success{% elif doc.status == 'REJECTED' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ doc.get_status_display }}</span></td>
+                <td>{{ doc.review_note|default:"-" }}</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'network:document_download' doc.pk %}">Download</a>
+                        {% if is_admin %}
+                        <form method="post" action="{% url 'network:document_review' doc.pk %}" class="d-flex flex-wrap gap-1">
+                            {% csrf_token %}
+                            <input class="form-control form-control-sm" name="note" maxlength="255"
+                                   placeholder="Reason (needed to reject)" onkeydown="return event.key !== 'Enter'">
+                            <button name="action" value="verify" class="btn btn-sm btn-success">Verify</button>
+                            <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted">No documents uploaded yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

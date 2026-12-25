@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import document_views, views
 
 app_name = "network"
 
@@ -19,4 +19,12 @@ urlpatterns = [
          name="dealer_detail"),
     path("dealers/<int:pk>/status/", views.DealerStatusView.as_view(),
          name="dealer_status"),
+    # Documents
+    path("distributors/<int:pk>/documents/", document_views.documents_page,
+         name="documents"),
+    path("my-documents/", document_views.my_documents, name="my_documents"),
+    path("documents/<int:pk>/download/", document_views.download_document,
+         name="document_download"),
+    path("documents/<int:pk>/review/", document_views.review_document,
+         name="document_review"),
 ]

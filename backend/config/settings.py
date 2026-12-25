@@ -122,3 +122,7 @@ LOGGING = {
     },
     "root": {"handlers": ["error_file"], "level": "ERROR"},
 }
+
+# Uploaded documents are stored here, outside the public web folders.
+# The backend/media folder is ignored by Git.
+DOCUMENT_ROOT = BASE_DIR / "media" / "private"

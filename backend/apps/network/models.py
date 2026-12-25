@@ -93,3 +93,43 @@ class CustomerStatusHistory(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class Document(models.Model):
+    """A file uploaded by a distributor for verification."""
+
+    class Type(models.TextChoices):
+        GST_CERTIFICATE = "GST_CERTIFICATE", "GST certificate"
+        PAN_CARD = "PAN_CARD", "PAN card"
+        REGISTRATION = "REGISTRATION", "Business registration"
+        OTHER = "OTHER", "Other"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending review"
+        VERIFIED = "VERIFIED", "Verified"
+        REJECTED = "REJECTED", "Rejected"
+
+    customer = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name="documents"
+    )
+    document_type = models.CharField(max_length=20, choices=Type.choices)
+    original_name = models.CharField(max_length=255)
+    stored_name = models.CharField(max_length=80, unique=True)  # random name on disk
+    content_type = models.CharField(max_length=50)
+    size = models.PositiveIntegerField()
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING
+    )
+    review_note = models.CharField(max_length=255, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.PROTECT, related_name="+",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-uploaded_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.get_document_type_display()}: {self.original_name}"
