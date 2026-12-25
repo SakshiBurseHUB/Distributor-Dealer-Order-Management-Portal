@@ -25,7 +25,8 @@ class CustomUserAdmin(UserAdmin):
     add_fieldsets = (
         (None, {"fields": ("email", "full_name", "role", "password1", "password2")}),
     )
-        def log_user(self, request, action, person):
+    
+    def log_user(self, request, action, person):
         log_action(action, user=request.user,
                    target=f"User: {person.email}", request=request)
 

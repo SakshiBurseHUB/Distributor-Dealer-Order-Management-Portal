@@ -4,7 +4,12 @@
     {% include "partials/sidebar.html" %}
     <div class="flex-grow-1 app-main">
         {% include "partials/navbar.html" %}
-        <main class="p-4">{% block page %}{% endblock %}</main>
+                <main class="p-4">
+            {% for message in messages %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+            {% block page %}{% endblock %}
+        </main>
     </div>
 </div>
 {% endblock %}

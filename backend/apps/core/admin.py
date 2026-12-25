@@ -1,8 +1,7 @@
 from django.contrib import admin
 
 from .models import AuditLog
-from apps.core.models import AuditLog
-from apps.core.services import log_action
+
 
 @admin.register(AuditLog)
 class AuditLogAdmin(admin.ModelAdmin):

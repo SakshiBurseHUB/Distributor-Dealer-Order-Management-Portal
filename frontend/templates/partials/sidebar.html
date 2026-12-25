@@ -13,6 +13,10 @@
         <a class="side-link {% if page == 'user_list' %}active{% endif %}"
            href="{% url 'accounts:user_list' %}">Users</a>
         {% endif %}
+                {% if user.can_manage_network %}
+        <a class="side-link {% if request.resolver_match.namespace == 'network' %}active{% endif %}"
+           href="{% url 'network:distributor_list' %}">Distributors</a>
+        {% endif %}
         {% endwith %}
     </div>
 </aside>

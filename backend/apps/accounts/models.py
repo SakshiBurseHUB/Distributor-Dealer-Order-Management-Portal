@@ -51,6 +51,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     def can_view_users(self):
         return self.has_role(*self.USER_LIST_ROLES)
 
+    @property
+    def can_manage_network(self):
+        return self.has_role(Role.COMPANY_ADMIN)
+
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
         super().save(*args, **kwargs)
