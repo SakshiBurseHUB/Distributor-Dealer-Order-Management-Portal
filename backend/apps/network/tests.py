@@ -124,3 +124,69 @@ class DistributorStatusTests(TestCase):
     def test_detail_page_opens(self):
         url = reverse("network:distributor_detail", args=[self.customer.pk])
         self.assertContains(self.client.get(url), "Shree Electricals")
+
+
+class DealerTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="admin@example.com", password=PASSWORD,
+            full_name="Company Admin", role=Role.COMPANY_ADMIN,
+        )
+        self.first = self.make_distributor("one@example.com")
+        self.second = self.make_distributor("two@example.com")
+
+    def make_distributor(self, email, status=Customer.Status.APPROVED):
+        user = User.objects.create_user(
+            email=email, password=PASSWORD,
+            full_name="Distributor", role=Role.DISTRIBUTOR,
+        )
+        return Customer.objects.create(
+            user=user, customer_type=Customer.Type.DISTRIBUTOR,
+            company_name=email, status=status, created_by=self.admin,
+        )
+
+    def add_dealer(self, distributor):
+        self.client.force_login(distributor.user)
+        data = {
+            "company_name": "Om Traders", "gst_number": "",
+            "contact_person": "Ravi", "email": "ravi@example.com",
+            "phone": "9876543210", "password1": PASSWORD, "password2": PASSWORD,
+            "address": "Station Road", "city": "Pune", "state": "Maharashtra",
+            "pincode": "411001",
+        }
+        return self.client.post(reverse("network:dealer_add"), data)
+
+    def dealer(self):
+        return Customer.objects.get(customer_type=Customer.Type.DEALER)
+
+    def approve(self):
+        url = reverse("network:dealer_status", args=[self.dealer().pk])
+        return self.client.post(url, {"action": "approve"})
+
+    def test_dealer_is_mapped_to_distributor(self):
+        self.add_dealer(self.first)
+        self.assertEqual(self.dealer().parent_distributor, self.first)
+        self.assertTrue(self.dealer().code.startswith("DLR-"))
+        self.assertFalse(self.dealer().user.is_active)
+
+    def test_other_distributor_cannot_see_dealer(self):
+        self.add_dealer(self.first)
+        self.client.force_login(self.second.user)
+        response = self.client.get(reverse("network:dealer_list"))
+        self.assertNotContains(response, "Om Traders")
+        url = reverse("network:dealer_detail", args=[self.dealer().pk])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_pending_distributor_cannot_add_dealer(self):
+        pending = self.make_distributor("new@example.com", Customer.Status.PENDING)
+        self.assertEqual(self.add_dealer(pending).status_code, 403)
+
+    def test_admin_approves_dealer(self):
+        self.add_dealer(self.first)
+        self.client.force_login(self.admin)
+        self.approve()
+        self.assertEqual(self.dealer().status, "APPROVED")
+
+    def test_distributor_cannot_approve_own_dealer(self):
+        self.add_dealer(self.first)
+        self.assertEqual(self.approve().status_code, 403)

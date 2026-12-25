@@ -19,22 +19,33 @@ REASON_REQUIRED = {"reject", "suspend", "deactivate"}
 
 
 @transaction.atomic
-def register_distributor(data, created_by):
-    """Create the inactive login and the distributor record together."""
+def _register(data, created_by, role, customer_type, distributor=None):
+    """Create the inactive login and the customer record together."""
     user = User.objects.create_user(
         email=data["email"],
         password=data["password1"],
         full_name=data["contact_person"],
         phone=data["phone"],
-        role=Role.DISTRIBUTOR,
+        role=role,
         is_active=False,  # activated after approval
     )
     fields = ("company_name", "gst_number", "address", "city", "state", "pincode")
     return Customer.objects.create(
         user=user,
-        customer_type=Customer.Type.DISTRIBUTOR,
+        customer_type=customer_type,
+        parent_distributor=distributor,
         created_by=created_by,
         **{name: data[name] for name in fields},
+    )
+
+
+def register_distributor(data, created_by):
+    return _register(data, created_by, Role.DISTRIBUTOR, Customer.Type.DISTRIBUTOR)
+
+
+def register_dealer(data, created_by, distributor):
+    return _register(
+        data, created_by, Role.DEALER, Customer.Type.DEALER, distributor
     )
 
 

@@ -60,3 +60,17 @@ class DistributorForm(forms.Form):
             except ValidationError as error:
                 self.add_error("password1", error)
         return data
+
+
+class DealerForm(DistributorForm):
+    """Same fields as a distributor, but GST is optional for a dealer."""
+
+    gst_number = forms.CharField(
+        label="GST number", max_length=15, required=False,
+        widget=forms.TextInput(attrs={"class": "form-control focus-glow"}),
+    )
+
+    def clean_gst_number(self):
+        if not self.cleaned_data["gst_number"]:
+            return ""
+        return super().clean_gst_number()

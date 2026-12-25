@@ -14,8 +14,12 @@
            href="{% url 'accounts:user_list' %}">Users</a>
         {% endif %}
                 {% if user.can_manage_network %}
-        <a class="side-link {% if request.resolver_match.namespace == 'network' %}active{% endif %}"
+        <a class="side-link {% if 'distributor' in request.resolver_match.url_name %}active{% endif %}"
            href="{% url 'network:distributor_list' %}">Distributors</a>
+        {% endif %}
+        {% if user.can_manage_network or user.role == 'DISTRIBUTOR' %}
+        <a class="side-link {% if 'dealer' in request.resolver_match.url_name %}active{% endif %}"
+           href="{% url 'network:dealer_list' %}">Dealers</a>
         {% endif %}
         {% endwith %}
     </div>
