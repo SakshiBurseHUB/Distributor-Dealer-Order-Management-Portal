@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ distributor.code }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'network:distributor_list' %}">Back to distributors</a>
+<h1 class="h4 brand my-3">{{ distributor.company_name }}
+    {% include "network/status_badge.html" with item=distributor %}</h1>
+
+<div class="card card-body anim-rise mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">ID</dt><dd class="col-sm-9">{{ distributor.code }}</dd>
+        <dt class="col-sm-3">GST number</dt><dd class="col-sm-9">{{ distributor.gst_number }}</dd>
+        <dt class="col-sm-3">Contact</dt><dd class="col-sm-9">{{ distributor.user.full_name }}</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ distributor.user.email }}</dd>
+        <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ distributor.user.phone }}</dd>
+        <dt class="col-sm-3">Address</dt>
+        <dd class="col-sm-9">{{ distributor.address }}, {{ distributor.city }}, {{ distributor.state }} {{ distributor.pincode }}</dd>
+    </dl>
+</div>
+
+{% if actions %}
+<form method="post" action="{% url 'network:distributor_status' distributor.pk %}" class="card card-body mb-3">
+    {% csrf_token %}
+    <label class="form-label" for="note">Reason (required to reject, suspend or deactivate)</label>
+    <input class="form-control focus-glow mb-3" id="note" name="note" maxlength="255"
+           onkeydown="return event.key !== 'Enter'">
+    <div class="d-flex flex-wrap gap-2">
+        {% for action in actions %}
+        <button type="submit" name="action" value="{{ action }}"
+                class="btn hover-btn {% if action == 'approve' or action == 'reactivate' %}btn-success{% else %}btn-outline-danger{% endif %}"
+                onclick="return confirm('Are you sure you want to {{ action }} this distributor?')">
+            {{ action|title }}
+        </button>
+        {% endfor %}
+    </div>
+</form>
+{% endif %}
+
+<div class="card table-responsive">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>Date</th><th>New status</th><th>Changed by</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            {% for row in history %}
+            <tr>
+                <td>{{ row.created_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ row.get_new_status_display }}</td>
+                <td>{{ row.changed_by.full_name }}</td>
+                <td>{{ row.note|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">No status changes yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

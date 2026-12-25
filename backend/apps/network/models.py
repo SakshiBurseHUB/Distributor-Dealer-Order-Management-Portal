@@ -75,3 +75,21 @@ class Customer(models.Model):
 
     def __str__(self):
         return f"{self.code} - {self.company_name}"
+
+
+class CustomerStatusHistory(models.Model):
+    """Who changed a customer's status, when and why."""
+
+    customer = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name="history"
+    )
+    old_status = models.CharField(max_length=20, choices=Customer.Status.choices)
+    new_status = models.CharField(max_length=20, choices=Customer.Status.choices)
+    note = models.CharField(max_length=255, blank=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

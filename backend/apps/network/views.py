@@ -1,8 +1,11 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.views.generic import FormView, ListView
+from django.views import View
+from django.views.generic import DetailView, FormView, ListView
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import RoleRequiredMixin
@@ -11,19 +14,26 @@ from apps.core.services import log_action
 
 from .forms import DistributorForm
 from .models import Customer
-from .services import register_distributor
+from .services import available_actions, change_status, register_distributor
 
 
-class DistributorListView(RoleRequiredMixin, ListView):
+def distributors():
+    return Customer.objects.filter(
+        customer_type=Customer.Type.DISTRIBUTOR
+    ).select_related("user")
+
+
+class CompanyAdminMixin(RoleRequiredMixin):
     allowed_roles = (Role.COMPANY_ADMIN,)
+
+
+class DistributorListView(CompanyAdminMixin, ListView):
     template_name = "network/distributor_list.html"
     context_object_name = "distributors"
     paginate_by = 20
 
     def get_queryset(self):
-        rows = Customer.objects.filter(
-            customer_type=Customer.Type.DISTRIBUTOR
-        ).select_related("user")
+        rows = distributors()
         query = self.request.GET.get("q", "").strip()
         if query:
             rows = rows.filter(
@@ -39,8 +49,7 @@ class DistributorListView(RoleRequiredMixin, ListView):
         return context
 
 
-class DistributorCreateView(RoleRequiredMixin, FormView):
-    allowed_roles = (Role.COMPANY_ADMIN,)
+class DistributorCreateView(CompanyAdminMixin, FormView):
     template_name = "network/distributor_form.html"
     form_class = DistributorForm
     success_url = reverse_lazy("network:distributor_list")
@@ -56,3 +65,39 @@ class DistributorCreateView(RoleRequiredMixin, FormView):
         messages.success(self.request,
                          f"{customer.code} registered. Waiting for approval.")
         return super().form_valid(form)
+
+
+class DistributorDetailView(CompanyAdminMixin, DetailView):
+    template_name = "network/distributor_detail.html"
+    context_object_name = "distributor"
+
+    def get_queryset(self):
+        return distributors()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["actions"] = available_actions(self.object)
+        context["history"] = self.object.history.select_related("changed_by")
+        return context
+
+
+class DistributorStatusView(CompanyAdminMixin, View):
+    http_method_names = ["post"]  # status can change only through a form
+
+    def post(self, request, pk):
+        customer = get_object_or_404(distributors(), pk=pk)
+        try:
+            customer = change_status(
+                customer.pk, request.POST.get("action", ""),
+                request.user, request.POST.get("note", ""),
+            )
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            log_action(AuditLog.Action.UPDATE, user=request.user,
+                       target=f"Customer: {customer} is {customer.status}",
+                       request=request)
+            messages.success(
+                request, f"{customer.code} is now {customer.get_status_display()}."
+            )
+        return redirect("network:distributor_detail", pk=pk)

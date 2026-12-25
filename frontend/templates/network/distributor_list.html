@@ -18,12 +18,12 @@
         <tbody>
             {% for item in distributors %}
             <tr>
-                <td>{{ item.code }}</td>
+                <td><a href="{% url 'network:distributor_detail' item.pk %}">{{ item.code }}</a></td>
                 <td>{{ item.company_name }}</td>
                 <td>{{ item.gst_number }}</td>
                 <td>{{ item.city }}</td>
                 <td>{{ item.user.full_name }}</td>
-                <td><span class="badge text-bg-warning">{{ item.get_status_display }}</span></td>
+                <td>{% include "network/status_badge.html" %}</td>
             </tr>
             {% empty %}
             <tr><td colspan="6" class="text-center text-muted">No distributors found.</td></tr>
