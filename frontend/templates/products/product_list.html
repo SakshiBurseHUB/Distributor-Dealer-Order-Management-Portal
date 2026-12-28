@@ -29,7 +29,7 @@
                 <td>{{ item.get_gst_percent_display }}</td>
                 <td>{{ item.standard_price }}</td>
                 <td>{% if item.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Discontinued</span>{% endif %}</td>
-                <td><a href="{% url 'products:product_edit' item.pk %}">Edit</a></td>
+                <td><a href="{% url 'products:product_detail' item.pk %}">Details</a> | <a href="{% url 'products:product_edit' item.pk %}">Edit</a></td>
             </tr>
             {% empty %}
             <tr><td colspan="9" class="text-center text-muted">No products yet.</td></tr>

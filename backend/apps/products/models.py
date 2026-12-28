@@ -1,9 +1,22 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 
 sku_validator = RegexValidator(
     r"^[A-Z0-9-]{3,40}$", "Use 3 to 40 capital letters, numbers or hyphens."
 )
+
+
+def validate_barcode(value):
+    """Accept EAN-8, UPC-A, EAN-13 or GTIN-14 numbers with a correct check digit."""
+    if not value.isdigit() or len(value) not in (8, 12, 13, 14):
+        raise ValidationError("Enter 8, 12, 13 or 14 digits.")
+    digits = [int(d) for d in value]
+    body, check = digits[:-1], digits[-1]
+    # Digits are weighted 3 and 1 alternately, starting from the right
+    total = sum(d * (3 if (len(body) - i) % 2 == 1 else 1) for i, d in enumerate(body))
+    if (10 - total % 10) % 10 != check:
+        raise ValidationError("The barcode check digit is wrong.")
 
 
 class Category(models.Model):
@@ -40,6 +53,10 @@ class Product(models.Model):
 
     sku = models.CharField(max_length=40, unique=True, validators=[sku_validator])
     name = models.CharField(max_length=200)
+    barcode = models.CharField(
+        max_length=14, unique=True, null=True, blank=True,
+        validators=[validate_barcode],
+    )
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="products"
     )
@@ -68,3 +85,38 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.sku} - {self.name}"
+
+
+class ProductImage(models.Model):
+    """A photo of a product. The file is stored under a random name."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
+    stored_name = models.CharField(max_length=80, unique=True)
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=30)
+    size = models.PositiveIntegerField()
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at", "pk"]
+
+
+class ProductSpecification(models.Model):
+    """One detail about a product, such as Wattage = 9 W."""
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name="specifications"
+    )
+    name = models.CharField(max_length=80)
+    value = models.CharField(max_length=200)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "name"], name="products_spec_unique_name"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.name}: {self.value}"

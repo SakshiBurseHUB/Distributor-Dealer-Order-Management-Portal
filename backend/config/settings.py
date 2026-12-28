@@ -127,3 +127,6 @@ LOGGING = {
 # Uploaded documents are stored here, outside the public web folders.
 # The backend/media folder is ignored by Git.
 DOCUMENT_ROOT = BASE_DIR / "media" / "private"
+
+# Product photos. Stored in backend/media, which Git ignores.
+PRODUCT_IMAGE_ROOT = BASE_DIR / "media" / "products"

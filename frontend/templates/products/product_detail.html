@@ -1,0 +1,70 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ product.sku }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'products:product_list' %}">Back to products</a>
+<h1 class="h4 brand my-3">{{ product.name }} <small class="text-muted">{{ product.sku }}</small></h1>
+
+<div class="card card-body anim-rise mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ product.category.name }}</dd>
+        <dt class="col-sm-3">Barcode</dt><dd class="col-sm-9">{{ product.barcode|default:"Not set" }}</dd>
+        <dt class="col-sm-3">Unit / MOQ</dt><dd class="col-sm-9">{{ product.get_unit_display }} / {{ product.minimum_order_quantity }}</dd>
+        <dt class="col-sm-3">GST</dt><dd class="col-sm-9">{{ product.get_gst_percent_display }}</dd>
+        <dt class="col-sm-3">Standard price</dt><dd class="col-sm-9">{{ product.standard_price }}</dd>
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{% if product.is_active %}Active{% else %}Discontinued{% endif %}</dd>
+    </dl>
+</div>
+
+<div class="card card-body anim-rise mb-3">
+    <h2 class="h6 brand">Images</h2>
+    <div class="d-flex flex-wrap gap-3 mb-3">
+        {% for image in images %}
+        <div class="text-center">
+            <img src="{% url 'products:image_view' image.pk %}" alt="{{ image.original_name }}"
+                 class="img-thumbnail" style="max-height: 150px;">
+            <form method="post" action="{% url 'products:image_delete' image.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger mt-1">Remove</button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No images yet.</p>
+        {% endfor %}
+    </div>
+    <form method="post" action="{% url 'products:image_add' product.pk %}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        {{ image_form.file }}
+        <button class="btn btn-primary hover-btn">Upload image</button>
+    </form>
+    <small class="text-muted">JPG or PNG, up to 2 MB.</small>
+</div>
+
+<div class="card card-body anim-rise">
+    <h2 class="h6 brand">Specifications</h2>
+    <table class="table mb-3">
+        <thead class="table-primary"><tr><th>Name</th><th>Value</th><th></th></tr></thead>
+        <tbody>
+            {% for spec in specs %}
+            <tr>
+                <td>{{ spec.name }}</td>
+                <td>{{ spec.value }}</td>
+                <td>
+                    <form method="post" action="{% url 'products:spec_delete' spec.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-muted">No specifications yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <form method="post" action="{% url 'products:spec_add' product.pk %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-4">{{ spec_form.name }}</div>
+        <div class="col-md-6">{{ spec_form.value }}</div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+    </form>
+</div>
+{% endblock %}

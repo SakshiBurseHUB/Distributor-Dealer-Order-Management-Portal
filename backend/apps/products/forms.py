@@ -20,11 +20,15 @@ class StyledModelForm(forms.ModelForm):
 class ProductForm(StyledModelForm):
     class Meta:
         model = Product
-        fields = ["sku", "name", "category", "description", "unit",
+        fields = ["sku", "name", "barcode", "category", "description", "unit",
                   "minimum_order_quantity", "gst_percent", "standard_price", "is_active"]
 
     def clean_sku(self):
         return self.cleaned_data["sku"].strip().upper()
+
+    def clean_barcode(self):
+        # An empty barcode must be NULL, or two products without one would clash
+        return self.cleaned_data.get("barcode") or None
 
 
 class CategoryForm(StyledModelForm):
