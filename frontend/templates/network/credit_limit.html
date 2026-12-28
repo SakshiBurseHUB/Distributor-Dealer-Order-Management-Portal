@@ -1,0 +1,16 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Credit limit | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url detail_name customer.pk %}">Back</a>
+<h1 class="h4 brand my-3">Credit limit: {{ customer.company_name }} ({{ customer.code }})</h1>
+<form method="post" class="card card-body anim-rise" style="max-width: 420px;">
+    {% csrf_token %}
+    <label class="form-label" for="{{ form.credit_limit.id_for_label }}">{{ form.credit_limit.label }} *</label>
+    {{ form.credit_limit }}
+    {% for error in form.credit_limit.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary hover-btn">Save limit</button>
+        <a class="btn btn-outline-secondary" href="{% url detail_name customer.pk %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

@@ -21,6 +21,25 @@
     </dl>
 </div>
 
+<div class="card card-body anim-rise mb-3">
+    <div class="row text-center">
+        <div class="col">
+            <div class="small text-muted">Credit limit</div>
+            <div class="fs-5 fw-bold">{{ customer.credit_limit }}</div>
+        </div>
+        <div class="col">
+            <div class="small text-muted">Owed</div>
+            <div class="fs-5 fw-bold">{{ customer.outstanding_amount }}</div>
+        </div>
+        <div class="col">
+            <div class="small text-muted">Available</div>
+            <div class="fs-5 fw-bold">{{ customer.available_credit }}</div>
+        </div>
+    </div>
+    {% if user.role == 'COMPANY_ADMIN' %}
+    <a class="btn btn-outline-primary btn-sm mt-3 align-self-start" href="{% url 'network:credit_limit' customer.pk %}">Set credit limit</a>
+    {% endif %}
+</div>
 {% if actions %}
 <form method="post" action="{{ status_url }}" class="card card-body mb-3">
     {% csrf_token %}

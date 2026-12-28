@@ -1,5 +1,7 @@
+from decimal import Decimal
+
 from django.conf import settings
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models, transaction
 
 gst_validator = RegexValidator(
@@ -41,6 +43,10 @@ class Customer(models.Model):
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
     pincode = models.CharField(max_length=6)
+    credit_limit = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.PENDING
     )
@@ -72,6 +78,15 @@ class Customer(models.Model):
                 prefix = "DST" if self.customer_type == self.Type.DISTRIBUTOR else "DLR"
                 self.code = f"{prefix}-{self.pk:04d}"
                 Customer.objects.filter(pk=self.pk).update(code=self.code)
+
+    @property
+    def outstanding_amount(self):
+        """Unpaid invoice total. Phase 8 (invoices) will replace this with real figures."""
+        return Decimal("0.00")
+
+    @property
+    def available_credit(self):
+        return self.credit_limit - self.outstanding_amount
 
     def __str__(self):
         return f"{self.code} - {self.company_name}"

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import document_views, views
+from . import credit_views, document_views, views
 
 app_name = "network"
 
@@ -27,4 +27,7 @@ urlpatterns = [
          name="document_download"),
     path("documents/<int:pk>/review/", document_views.review_document,
          name="document_review"),
+    # Credit limits
+    path("customers/<int:pk>/credit/", credit_views.credit_limit_view,
+         name="credit_limit"),
 ]
