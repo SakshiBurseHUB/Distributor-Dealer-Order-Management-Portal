@@ -21,6 +21,10 @@
         <a class="side-link {% if request.resolver_match.url_name == 'my_documents' or request.resolver_match.url_name == 'documents' %}active{% endif %}"
            href="{% url 'network:my_documents' %}">My documents</a>
         {% endif %}
+        {% if user.role == 'COMPANY_ADMIN' %}
+        <a class="side-link {% if request.resolver_match.namespace == 'products' %}active{% endif %}"
+           href="{% url 'products:product_list' %}">Products</a>
+        {% endif %}
         {% if user.can_manage_network or user.role == 'DISTRIBUTOR' %}
         <a class="side-link {% if 'dealer' in request.resolver_match.url_name %}active{% endif %}"
            href="{% url 'network:dealer_list' %}">Dealers</a>

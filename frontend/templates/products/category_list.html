@@ -1,0 +1,20 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Categories | Order Portal{% endblock %}
+{% block page %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 brand mb-0">Categories</h1>
+    <a class="btn btn-primary hover-btn" href="{% url 'products:category_add' %}">Add category</a>
+</div>
+<div class="card table-responsive anim-rise">
+    <table class="table table-hover mb-0">
+        <thead class="table-primary"><tr><th>Name</th><th>Parent</th></tr></thead>
+        <tbody>
+            {% for item in categories %}
+            <tr><td>{{ item.name }}</td><td>{{ item.parent.name|default:"-" }}</td></tr>
+            {% empty %}
+            <tr><td colspan="2" class="text-center text-muted">No categories yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

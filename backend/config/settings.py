@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.core",
     "apps.network",
+    "apps.products",
 ]
 
 MIDDLEWARE = [
