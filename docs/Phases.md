@@ -36,7 +36,7 @@
 - [ ] 3.2 Approve, reject, suspend and deactivate distributors
 - [ ] 3.3 Register dealers and map them to distributors
 - [ ] 3.4 Upload and verify documents securely
-- [ ] 3.5 Set credit limits
+- [x] 3.5 Set credit limits
 - [ ] 3.6 Test data-level access
 
 **Done when:** The distributor onboarding workflow works.
