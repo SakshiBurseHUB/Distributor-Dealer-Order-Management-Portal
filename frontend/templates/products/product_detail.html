@@ -39,6 +39,40 @@
     <small class="text-muted">JPG or PNG, up to 2 MB.</small>
 </div>
 
+<div class="card card-body anim-rise mb-3">
+    <h2 class="h6 brand">Prices</h2>
+    <p class="small text-muted">The most specific valid price is used: a special price for one customer, then the price for their type, then the standard price ({{ product.standard_price }}).</p>
+    <table class="table mb-3">
+        <thead class="table-primary"><tr><th>Applies to</th><th>Price</th><th>Valid</th><th></th></tr></thead>
+        <tbody>
+            {% for rule in rules %}
+            <tr>
+                <td>{% if rule.customer %}{{ rule.customer.company_name }}{% else %}All {{ rule.get_customer_type_display|lower }}s{% endif %}</td>
+                <td>{{ rule.price }}</td>
+                <td>{{ rule.valid_from|date:"d-m-Y" }} to {% if rule.valid_to %}{{ rule.valid_to|date:"d-m-Y" }}{% else %}no end date{% endif %}</td>
+                <td>
+                    <form method="post" action="{% url 'products:price_delete' rule.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No special prices yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <form method="post" action="{% url 'products:price_add' product.pk %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-2">{{ price_form.scope }}</div>
+        <div class="col-md-3">{{ price_form.customer }}</div>
+        <div class="col-md-2">{{ price_form.price }}</div>
+        <div class="col-md-2">{{ price_form.valid_from }}</div>
+        <div class="col-md-2">{{ price_form.valid_to }}</div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+    </form>
+</div>
+
 <div class="card card-body anim-rise">
     <h2 class="h6 brand">Specifications</h2>
     <table class="table mb-3">

@@ -120,3 +120,50 @@ class ProductSpecification(models.Model):
 
     def __str__(self):
         return f"{self.name}: {self.value}"
+
+
+class PriceRule(models.Model):
+    """A special price for every distributor, every dealer, or one customer.
+
+    Rules are chosen by get_price() in pricing.py.
+    """
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="price_rules")
+    # Either one customer, or a customer type, never both
+    customer = models.ForeignKey(
+        "network.Customer", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="price_rules",
+    )
+    customer_type = models.CharField(
+        max_length=20, blank=True,
+        choices=[("DISTRIBUTOR", "Distributor"), ("DEALER", "Dealer")],
+    )
+    price = models.DecimalField(
+        max_digits=12, decimal_places=2, validators=[MinValueValidator(0)]
+    )
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)  # empty means no end date
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-valid_from", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(customer__isnull=False, customer_type="")
+                    | (models.Q(customer__isnull=True) & ~models.Q(customer_type=""))
+                ),
+                name="products_price_one_target",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(valid_to__isnull=True)
+                    | models.Q(valid_to__gte=models.F("valid_from"))
+                ),
+                name="products_price_valid_dates",
+            ),
+        ]
+
+    def __str__(self):
+        target = self.customer or self.get_customer_type_display()
+        return f"{self.product.sku}: {self.price} for {target}"
