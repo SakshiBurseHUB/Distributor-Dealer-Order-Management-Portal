@@ -47,7 +47,7 @@
 - [x] 4.2 SKU, images, unit, MOQ and GST rate
 - [x] 4.3 Catalogue with search, filters and pagination
 - [x] 4.4 Standard, distributor, dealer and customer prices
-- [ ] 4.5 Quantity discounts and price validity
+- [x] 4.5 Quantity discounts and price validity
 - [ ] 4.6 Automatic price selection and tests
 
 **Done when:** Each customer sees the correct price.
