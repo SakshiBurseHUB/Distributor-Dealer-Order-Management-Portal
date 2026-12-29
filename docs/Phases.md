@@ -43,8 +43,8 @@
 
 ## Phase 4: Products and Pricing
 
-- [ ] 4.1 Categories and products
-- [ ] 4.2 SKU, images, unit, MOQ and GST rate
+- [x] 4.1 Categories and products
+- [x] 4.2 SKU, images, unit, MOQ and GST rate
 - [ ] 4.3 Catalogue with search, filters and pagination
 - [ ] 4.4 Standard, distributor, dealer and customer prices
 - [ ] 4.5 Quantity discounts and price validity
