@@ -1,0 +1,40 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Price check | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'products:product_detail' product.pk %}">Back to {{ product.sku }}</a>
+<h1 class="h4 brand my-3">Price check: {{ product.name }}</h1>
+
+<form method="get" class="card card-body mb-3 anim-rise">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label" for="{{ form.customer.id_for_label }}">Customer</label>
+            {{ form.customer }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="{{ form.quantity.id_for_label }}">Quantity</label>
+            {{ form.quantity }}
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary w-100 hover-btn">Check</button></div>
+    </div>
+</form>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if quote %}
+<div class="card card-body anim-rise">
+    <table class="table mb-0">
+        <tbody>
+            <tr><th>Base price</th><td>{{ quote.base_price }} ({{ quote.price_source }})</td></tr>
+            <tr><th>Quantity discount</th><td>{{ quote.discount_percent }}%</td></tr>
+            <tr><th>Price per unit</th><td>{{ quote.unit_price }}</td></tr>
+            <tr><th>Quantity</th><td>{{ quote.quantity }} {{ product.get_unit_display|lower }}</td></tr>
+            <tr><th>Subtotal</th><td>{{ quote.subtotal }}</td></tr>
+            <tr><th>GST ({{ quote.gst_percent }}%)</th><td>{{ quote.gst_amount }}</td></tr>
+            <tr class="table-primary"><th>Total</th><td class="fw-bold">{{ quote.total }}</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
