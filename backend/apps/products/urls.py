@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import extra_views, price_views, views
+from . import discount_views, extra_views, price_views, views
 
 app_name = "products"
 
@@ -16,6 +16,8 @@ urlpatterns = [
     path("specs/<int:pk>/delete/", extra_views.delete_specification, name="spec_delete"),
     path("<int:pk>/prices/add/", price_views.add_price_rule, name="price_add"),
     path("prices/<int:pk>/delete/", price_views.delete_price_rule, name="price_delete"),
+    path("<int:pk>/discounts/add/", discount_views.add_discount, name="discount_add"),
+    path("discounts/<int:pk>/delete/", discount_views.delete_discount, name="discount_delete"),
     path("categories/", views.CategoryListView.as_view(), name="category_list"),
     path("categories/add/", views.CategoryCreateView.as_view(), name="category_add"),
 ]

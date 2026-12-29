@@ -12,6 +12,7 @@ from apps.core.models import AuditLog
 from apps.core.services import log_action
 
 from .extra_forms import ImageUploadForm, SpecificationForm
+from .discount_forms import QuantityDiscountForm
 from .price_forms import PriceRuleForm
 from .files import CONTENT_TYPES, check_image, image_path, save_image
 from .models import Product, ProductImage, ProductSpecification
@@ -40,6 +41,8 @@ def product_detail(request, pk):
         "spec_form": SpecificationForm(),
         "rules": product.price_rules.select_related("customer"),
         "price_form": PriceRuleForm(),
+        "discounts": product.quantity_discounts.all(),
+        "discount_form": QuantityDiscountForm(),
     })
 
 

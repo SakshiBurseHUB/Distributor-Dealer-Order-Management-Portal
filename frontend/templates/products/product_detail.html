@@ -40,6 +40,39 @@
 </div>
 
 <div class="card card-body anim-rise mb-3">
+    <h2 class="h6 brand">Quantity discounts</h2>
+    <p class="small text-muted">If several discounts apply to an order, the highest one is used.</p>
+    <table class="table mb-3">
+        <thead class="table-primary"><tr><th>Minimum quantity</th><th>Discount</th><th>Valid</th><th></th></tr></thead>
+        <tbody>
+            {% for item in discounts %}
+            <tr>
+                <td>{{ item.min_quantity }}</td>
+                <td>{{ item.discount_percent }}%</td>
+                <td>{{ item.valid_from|date:"d-m-Y" }} to {% if item.valid_to %}{{ item.valid_to|date:"d-m-Y" }}{% else %}no end date{% endif %}</td>
+                <td>
+                    <form method="post" action="{% url 'products:discount_delete' item.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No quantity discounts yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <form method="post" action="{% url 'products:discount_add' product.pk %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-2">{{ discount_form.min_quantity }}</div>
+        <div class="col-md-2">{{ discount_form.discount_percent }}</div>
+        <div class="col-md-3">{{ discount_form.valid_from }}</div>
+        <div class="col-md-3">{{ discount_form.valid_to }}</div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+    </form>
+</div>
+
+<div class="card card-body anim-rise mb-3">
     <h2 class="h6 brand">Prices</h2>
     <p class="small text-muted">The most specific valid price is used: a special price for one customer, then the price for their type, then the standard price ({{ product.standard_price }}).</p>
     <table class="table mb-3">

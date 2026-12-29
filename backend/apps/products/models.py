@@ -1,5 +1,11 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator, RegexValidator
+from decimal import Decimal
+
+from django.core.validators import (
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.db import models
 
 sku_validator = RegexValidator(
@@ -167,3 +173,34 @@ class PriceRule(models.Model):
     def __str__(self):
         target = self.customer or self.get_customer_type_display()
         return f"{self.product.sku}: {self.price} for {target}"
+
+
+class QuantityDiscount(models.Model):
+    """A discount for buying at least a set quantity of one product."""
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name="quantity_discounts"
+    )
+    min_quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    discount_percent = models.DecimalField(
+        max_digits=5, decimal_places=2,
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100"))],
+    )
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)  # empty means no end date
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["min_quantity", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(valid_to__isnull=True)
+                    | models.Q(valid_to__gte=models.F("valid_from"))
+                ),
+                name="products_discount_valid_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.product.sku}: {self.discount_percent}% for {self.min_quantity}+"
