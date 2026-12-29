@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
 
@@ -8,6 +7,7 @@ from apps.accounts.permissions import RoleRequiredMixin
 from apps.core.models import AuditLog
 from apps.core.services import log_action
 
+from .filters import ProductFilterForm, apply_filters
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
 
@@ -46,15 +46,20 @@ class ProductListView(AdminOnlyMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
+        self.filter_form = ProductFilterForm(self.request.GET)
         rows = Product.objects.select_related("category")
-        query = self.request.GET.get("q", "").strip()
-        if query:
-            rows = rows.filter(Q(sku__icontains=query) | Q(name__icontains=query))
-        return rows
+        if self.filter_form.is_valid():
+            return apply_filters(rows, self.filter_form.cleaned_data)
+        return rows.order_by("name", "pk")  # bad filter values: show everything
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["query"] = self.request.GET.get("q", "").strip()
+        context["filter_form"] = self.filter_form
+        context["form_errors"] = self.filter_form.non_field_errors()
+        # Keep the filters when the user clicks Next or Previous
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["filter_query"] = params.urlencode()
         return context
 
 
