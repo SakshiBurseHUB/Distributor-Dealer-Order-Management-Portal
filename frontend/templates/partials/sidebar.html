@@ -37,6 +37,10 @@
         <a class="side-link {% if request.resolver_match.url_name == 'replenishment_list' %}active{% endif %}"
            href="{% url 'inventory:replenishment_list' %}">Replenishment</a>
         {% endif %}
+        {% if user.role == 'COMPANY_ADMIN' or user.role == 'DEALER' or user.role == 'DISTRIBUTOR' %}
+        <a class="side-link {% if request.resolver_match.namespace == 'orders' %}active{% endif %}"
+           href="{% url 'orders:list' %}">Orders</a>
+        {% endif %}
         {% if user.can_manage_network or user.role == 'DISTRIBUTOR' %}
         <a class="side-link {% if 'dealer' in request.resolver_match.url_name %}active{% endif %}"
            href="{% url 'network:dealer_list' %}">Dealers</a>

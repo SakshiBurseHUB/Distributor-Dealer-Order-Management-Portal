@@ -1,0 +1,79 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ order.order_number|default:"Draft" }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'orders:list' %}">Back to orders</a>
+<h1 class="h4 brand my-3">{{ order.order_number|default:"Draft order" }}
+    <small class="text-muted">{{ order.customer.company_name }}</small>
+    <span class="badge text-bg-secondary ms-2">{{ order.get_status_display }}</span>
+</h1>
+
+{% if not editable %}
+<div class="alert alert-secondary">This order can no longer be changed.</div>
+{% endif %}
+
+<div class="card table-responsive anim-rise mb-3">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>SKU</th><th>Product</th><th>Quantity</th><th>Unit price</th><th>Discount</th><th>Line total</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for line in items %}
+            <tr>
+                <td>{{ line.product.sku }}</td>
+                <td>{{ line.product.name }}</td>
+                <td>
+                    {% if editable %}
+                    <form method="post" action="{% url 'orders:update_item' line.pk %}" class="d-flex gap-1">
+                        {% csrf_token %}
+                        <input class="form-control form-control-sm" style="width:90px" name="quantity" value="{{ line.quantity }}" aria-label="Quantity">
+                        <button class="btn btn-sm btn-outline-primary">Update</button>
+                    </form>
+                    {% else %}{{ line.quantity }}{% endif %}
+                </td>
+                <td>{{ line.unit_price }}</td>
+                <td>{{ line.discount_percent }}%</td>
+                <td>{{ line.line_total }}</td>
+                <td>
+                    {% if editable %}
+                    <form method="post" action="{% url 'orders:remove_item' line.pk %}">
+                        {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted">No products in this order yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if editable %}
+<form method="post" action="{% url 'orders:add_item' order.pk %}" class="card card-body mb-3 anim-rise">
+    {% csrf_token %}
+    <h2 class="h6 brand">Add a product</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">{{ form.product }}</div>
+        <div class="col-md-3">{{ form.quantity }}</div>
+        <div class="col-md-3"><button class="btn btn-primary w-100 hover-btn">Add</button></div>
+    </div>
+    <small class="text-muted mt-2">The price and minimum order quantity are checked when you add the product.</small>
+</form>
+{% endif %}
+
+<div class="card table-responsive anim-rise">
+    <table class="table mb-0">
+        <thead class="table-primary"><tr><th>When</th><th>Status</th><th>Changed by</th><th>Note</th></tr></thead>
+        <tbody>
+            {% for row in history %}
+            <tr>
+                <td>{{ row.changed_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ row.get_new_status_display }}</td>
+                <td>{{ row.changed_by.full_name }}</td>
+                <td>{{ row.note|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
