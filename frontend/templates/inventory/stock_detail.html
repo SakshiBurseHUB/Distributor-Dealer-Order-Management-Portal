@@ -35,6 +35,52 @@
     <small class="text-muted mt-2">Stock in and stock out use a positive number. For an adjustment, use a minus sign to reduce stock.</small>
 </form>
 
+<div class="card card-body mb-3 anim-rise">
+    <h2 class="h6 brand">Reserve stock for an order</h2>
+    <form method="post" action="{% url 'inventory:stock_reserve' stock.pk %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-3">
+            <label class="form-label" for="{{ reserve_form.quantity.id_for_label }}">Quantity</label>
+            {{ reserve_form.quantity }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ reserve_form.reference.id_for_label }}">Order reference</label>
+            {{ reserve_form.reference }}
+        </div>
+        <div class="col-md-3"><button class="btn btn-primary w-100 hover-btn">Reserve</button></div>
+    </form>
+</div>
+
+<div class="card table-responsive anim-rise mb-3">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>Created</th><th>Reference</th><th>Quantity</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for item in reservations %}
+            <tr>
+                <td>{{ item.created_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ item.reference|default:"-" }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.get_status_display }}</td>
+                <td>
+                    {% if item.status == 'ACTIVE' %}
+                    <form method="post" action="{% url 'inventory:reservation_dispatch' item.pk %}" class="d-inline">
+                        {% csrf_token %}<button class="btn btn-sm btn-success">Dispatch</button>
+                    </form>
+                    <form method="post" action="{% url 'inventory:reservation_release' item.pk %}" class="d-inline">
+                        {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Release</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No reservations yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 <div class="card table-responsive anim-rise">
     <table class="table mb-0">
         <thead class="table-primary">

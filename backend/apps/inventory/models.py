@@ -92,3 +92,31 @@ class StockMovement(models.Model):
 
     def __str__(self):
         return f"{self.get_movement_type_display()} {self.quantity} ({self.stock})"
+
+
+class StockReservation(models.Model):
+    """Stock held for a confirmed order, so another order cannot take it."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE", "Reserved"
+        RELEASED = "RELEASED", "Released"
+        CONSUMED = "CONSUMED", "Dispatched"
+
+    stock = models.ForeignKey(Stock, on_delete=models.PROTECT, related_name="reservations")
+    quantity = models.PositiveIntegerField()
+    reference = models.CharField(max_length=60, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="inventory_reservation_positive"),
+        ]
+
+    def __str__(self):
+        return f"{self.quantity} reserved for {self.reference or 'order'} ({self.get_status_display()})"

@@ -10,6 +10,7 @@ from apps.core.services import log_action
 
 from .models import Stock
 from .movement_forms import StockMovementForm
+from .reservation_forms import ReservationForm
 from .services import record_movement
 
 
@@ -26,6 +27,8 @@ def stock_detail(request, pk):
         "stock": stock,
         "movements": stock.movements.select_related("created_by")[:50],
         "form": StockMovementForm(),
+        "reservations": stock.reservations.all()[:50],
+        "reserve_form": ReservationForm(),
     })
 
 
