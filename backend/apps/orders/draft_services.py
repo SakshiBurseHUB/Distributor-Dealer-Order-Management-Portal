@@ -6,6 +6,7 @@ from django.db import transaction
 from apps.products.quotes import quote_price
 
 from .models import Order, OrderItem, OrderStatus
+from .totals import recalculate_totals
 
 
 def _lock_draft(order_id):
@@ -35,11 +36,13 @@ def set_draft_item(order_id, product, quantity):
             "line_total": quote.subtotal,
         },
     )
+    recalculate_totals(order)
     return item
 
 
 @transaction.atomic
 def remove_draft_item(item_id):
     item = OrderItem.objects.select_related("order").get(pk=item_id)
-    _lock_draft(item.order_id)
+    order = _lock_draft(item.order_id)
     item.delete()
+    recalculate_totals(order)

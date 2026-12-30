@@ -48,6 +48,15 @@
     </table>
 </div>
 
+<div class="card card-body mb-3 anim-rise">
+    <dl class="row mb-0 text-end">
+        <dt class="col-8">Subtotal</dt><dd class="col-4">{{ order.subtotal }}</dd>
+        <dt class="col-8">Discount</dt><dd class="col-4">-{{ order.discount_total }}</dd>
+        <dt class="col-8">GST</dt><dd class="col-4">{{ order.gst_total }}</dd>
+        <dt class="col-8">Grand total (INR)</dt><dd class="col-4 fw-bold brand">{{ order.grand_total }}</dd>
+    </dl>
+</div>
+
 {% if editable %}
 <form method="post" action="{% url 'orders:add_item' order.pk %}" class="card card-body mb-3 anim-rise">
     {% csrf_token %}
