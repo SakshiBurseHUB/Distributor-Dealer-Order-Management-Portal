@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import draft_views
+from . import draft_views, submit_views
 
 app_name = "orders"
 
@@ -9,6 +9,7 @@ urlpatterns = [
     path("new/", draft_views.order_new, name="new"),
     path("<int:pk>/", draft_views.order_detail, name="detail"),
     path("<int:pk>/items/add/", draft_views.order_add_item, name="add_item"),
+    path("<int:pk>/submit/", submit_views.order_submit, name="submit"),
     path("items/<int:pk>/update/", draft_views.order_update_item, name="update_item"),
     path("items/<int:pk>/remove/", draft_views.order_remove_item, name="remove_item"),
 ]
