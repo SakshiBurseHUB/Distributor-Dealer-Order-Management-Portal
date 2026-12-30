@@ -12,6 +12,7 @@ from apps.network.models import Customer
 from .draft_forms import DraftItemForm
 from .draft_services import remove_draft_item, set_draft_item
 from .models import Order, OrderItem, OrderStatus
+from .rules import can_move
 from .services import create_order
 
 BUYER_ROLES = (Role.DEALER, Role.DISTRIBUTOR)
@@ -73,6 +74,9 @@ def order_detail(request, pk):
         "history": order.history.select_related("changed_by"),
         "form": DraftItemForm(),
         "editable": order.status == OrderStatus.DRAFT and _is_owner(request.user, order),
+        "can_cancel": can_move(order.status, OrderStatus.CANCELLED) and (
+            _is_owner(request.user, order) or request.user.has_role(Role.COMPANY_ADMIN)),
+        "can_withdraw": order.status == OrderStatus.PENDING_APPROVAL and _is_owner(request.user, order),
     })
 
 

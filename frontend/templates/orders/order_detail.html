@@ -60,6 +60,17 @@
         {% csrf_token %}<button class="btn btn-primary hover-btn">Place order</button>
     </form>
     {% endif %}
+    {% if can_withdraw %}
+    <form method="post" action="{% url 'orders:withdraw' order.pk %}" class="text-end mt-2">
+        {% csrf_token %}<button class="btn btn-outline-primary">Withdraw to edit</button>
+    </form>
+    {% endif %}
+    {% if can_cancel %}
+    <form method="post" action="{% url 'orders:cancel' order.pk %}" class="text-end mt-2"
+          onsubmit="return confirm('Cancel this order? This cannot be undone.');">
+        {% csrf_token %}<button class="btn btn-outline-danger">Cancel order</button>
+    </form>
+    {% endif %}
 </div>
 
 {% if editable %}
