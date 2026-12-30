@@ -35,6 +35,19 @@
     <small class="text-muted mt-2">Stock in and stock out use a positive number. For an adjustment, use a minus sign to reduce stock.</small>
 </form>
 
+<form method="post" action="{% url 'inventory:stock_reorder' stock.pk %}" class="card card-body mb-3 anim-rise">
+    {% csrf_token %}
+    <h2 class="h6 brand">Reorder level</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="reorder_level">Alert when available stock is at or below</label>
+            <input id="reorder_level" name="reorder_level" type="number" min="0" class="form-control" value="{{ stock.reorder_level }}">
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Save</button></div>
+    </div>
+    <small class="text-muted mt-2">Use 0 for no alert.</small>
+</form>
+
 <div class="card card-body mb-3 anim-rise">
     <h2 class="h6 brand">Reserve stock for an order</h2>
     <form method="post" action="{% url 'inventory:stock_reserve' stock.pk %}" class="row g-2 align-items-end">
