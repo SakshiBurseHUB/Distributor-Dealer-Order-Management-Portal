@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.network",
     "apps.products",
     "apps.inventory",
+    "apps.orders",
 ]
 
 MIDDLEWARE = [
