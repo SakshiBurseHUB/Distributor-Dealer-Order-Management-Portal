@@ -120,3 +120,41 @@ class StockReservation(models.Model):
 
     def __str__(self):
         return f"{self.quantity} reserved for {self.reference or 'order'} ({self.get_status_display()})"
+
+
+class ReplenishmentRequest(models.Model):
+    """A request to buy or move in more stock for one product at one warehouse."""
+
+    class Status(models.TextChoices):
+        REQUESTED = "REQUESTED", "Requested"
+        APPROVED = "APPROVED", "Approved"
+        RECEIVED = "RECEIVED", "Received"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    stock = models.ForeignKey(Stock, on_delete=models.PROTECT, related_name="replenishments")
+    quantity = models.PositiveIntegerField()
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.REQUESTED)
+    note = models.CharField(max_length=255, blank=True)
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    received_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="inventory_replenishment_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Replenish {self.quantity} of {self.stock.product.sku} ({self.get_status_display()})"

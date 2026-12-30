@@ -1,0 +1,19 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Request replenishment | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'inventory:stock_detail' stock.pk %}">Back to stock</a>
+<h1 class="h4 brand my-3">Request replenishment: {{ stock.product.name }} at {{ stock.warehouse.code }}</h1>
+<p class="text-muted">Available now: <strong>{{ stock.available_quantity }}</strong> &middot; Reorder level: <strong>{{ stock.reorder_level }}</strong> &middot; Suggested quantity: <strong>{{ suggestion }}</strong></p>
+<form method="post" class="card card-body anim-rise" style="max-width: 480px;">
+    {% csrf_token %}
+    <label class="form-label" for="{{ form.quantity.id_for_label }}">Quantity *</label>
+    {{ form.quantity }}
+    <label class="form-label mt-3" for="{{ form.note.id_for_label }}">Note</label>
+    {{ form.note }}
+    {% for field in form %}{% for error in field.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}{% endfor %}
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary hover-btn">Send request</button>
+        <a class="btn btn-outline-secondary" href="{% url 'inventory:replenishment_list' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

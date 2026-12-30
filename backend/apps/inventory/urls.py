@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import movement_views, report_views, reservation_views, views
+from . import movement_views, replenishment_views, report_views, reservation_views, views
 
 app_name = "inventory"
 
@@ -16,4 +16,7 @@ urlpatterns = [
     path("stock/report/", report_views.stock_report, name="stock_report"),
     path("reservations/<int:pk>/release/", reservation_views.release_view, name="reservation_release"),
     path("reservations/<int:pk>/dispatch/", reservation_views.dispatch_view, name="reservation_dispatch"),
+    path("replenishment/", replenishment_views.replenishment_list, name="replenishment_list"),
+    path("replenishment/new/<int:pk>/", replenishment_views.replenishment_new, name="replenishment_new"),
+    path("replenishment/<int:pk>/action/", replenishment_views.replenishment_action, name="replenishment_action"),
 ]

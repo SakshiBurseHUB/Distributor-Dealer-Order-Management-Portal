@@ -1,0 +1,39 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Replenishment | Order Portal{% endblock %}
+{% block page %}
+<h1 class="h4 brand mb-3">Replenishment requests</h1>
+<div class="card table-responsive anim-rise">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>Created</th><th>Product</th><th>Warehouse</th><th>Quantity</th><th>Status</th><th>Requested by</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for item in rows %}
+            <tr>
+                <td>{{ item.created_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ item.stock.product.sku }} {{ item.stock.product.name }}</td>
+                <td>{{ item.stock.warehouse.code }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.get_status_display }}</td>
+                <td>{{ item.requested_by.full_name }}</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                    {% if item.status == 'REQUESTED' %}
+                    <form method="post" action="{% url 'inventory:replenishment_action' item.pk %}">{% csrf_token %}<button name="action" value="approve" class="btn btn-sm btn-success">Approve</button></form>
+                    {% endif %}
+                    {% if item.status == 'APPROVED' %}
+                    <form method="post" action="{% url 'inventory:replenishment_action' item.pk %}">{% csrf_token %}<button name="action" value="receive" class="btn btn-sm btn-primary">Goods received</button></form>
+                    {% endif %}
+                    {% if item.status == 'REQUESTED' or item.status == 'APPROVED' %}
+                    <form method="post" action="{% url 'inventory:replenishment_action' item.pk %}">{% csrf_token %}<button name="action" value="cancel" class="btn btn-sm btn-outline-danger">Cancel</button></form>
+                    {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted">No replenishment requests yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
