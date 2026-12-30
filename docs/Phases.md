@@ -58,7 +58,7 @@
 - [x] 5.2 Stock in, stock out and adjustment
 - [x] 5.3 Stock reservation with row locking
 - [x] 5.4 Reorder levels, alerts and stock reports
-- [ ] 5.5 Replenishment workflow
+- [x] 5.5 Replenishment workflow
 
 **Done when:** Stock never becomes negative and every movement is recorded.
 
