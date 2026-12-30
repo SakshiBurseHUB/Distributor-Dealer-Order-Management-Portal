@@ -71,6 +71,23 @@
         {% csrf_token %}<button class="btn btn-outline-danger">Cancel order</button>
     </form>
     {% endif %}
+{% if can_decide %}
+<form method="post" action="{% url 'orders:decision' order.pk %}" class="card card-body mt-3">
+    {% csrf_token %}
+    <h2 class="h6 brand">Company decision</h2>
+    <input class="form-control mb-2" name="reason" maxlength="255"
+           placeholder="Reason (needed to reject or hold)" onkeydown="return event.key !== 'Enter'">
+    <div class="d-flex flex-wrap gap-2">
+    {% if order.status == 'PENDING_APPROVAL' %}
+        <button name="action" value="approve" class="btn btn-success">Approve and reserve stock</button>
+        <button name="action" value="hold" class="btn btn-outline-warning">Put on hold</button>
+    {% else %}
+        <button name="action" value="resume" class="btn btn-outline-primary">Resume approval</button>
+    {% endif %}
+        <button name="action" value="reject" class="btn btn-outline-danger">Reject</button>
+    </div>
+</form>
+{% endif %}
 </div>
 
 {% if editable %}

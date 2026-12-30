@@ -77,6 +77,8 @@ def order_detail(request, pk):
         "can_cancel": can_move(order.status, OrderStatus.CANCELLED) and (
             _is_owner(request.user, order) or request.user.has_role(Role.COMPANY_ADMIN)),
         "can_withdraw": order.status == OrderStatus.PENDING_APPROVAL and _is_owner(request.user, order),
+        "can_decide": request.user.has_role(Role.COMPANY_ADMIN) and order.status in (
+            OrderStatus.PENDING_APPROVAL, OrderStatus.ON_HOLD),
     })
 
 
