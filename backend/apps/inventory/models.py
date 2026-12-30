@@ -61,3 +61,34 @@ class Stock(models.Model):
 
     def __str__(self):
         return f"{self.product.sku} at {self.warehouse.code}: {self.quantity}"
+
+
+class StockMovement(models.Model):
+    """One record for every change to stock. Records are never edited or deleted."""
+
+    class Type(models.TextChoices):
+        IN = "IN", "Stock in"
+        OUT = "OUT", "Stock out"
+        ADJUST = "ADJUST", "Adjustment"
+
+    stock = models.ForeignKey(Stock, on_delete=models.PROTECT, related_name="movements")
+    movement_type = models.CharField(max_length=10, choices=Type.choices)
+    quantity = models.IntegerField()  # the signed change: plus adds stock, minus removes it
+    balance_after = models.PositiveIntegerField()
+    reference = models.CharField(max_length=60, blank=True)
+    note = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(quantity=0), name="inventory_movement_not_zero",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_movement_type_display()} {self.quantity} ({self.stock})"

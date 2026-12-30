@@ -12,7 +12,7 @@
             {% for row in stock_items %}
             <tr>
                 <td>{{ row.product.sku }}</td>
-                <td>{{ row.product.name }}</td>
+                <td><a href="{% url 'inventory:stock_detail' row.pk %}">{{ row.product.name }}</a></td>
                 <td>{{ row.quantity }}</td>
                 <td>{{ row.reserved_quantity }}</td>
                 <td>{{ row.available_quantity }}</td>

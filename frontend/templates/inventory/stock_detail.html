@@ -1,0 +1,60 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ stock.product.sku }} at {{ stock.warehouse.code }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'inventory:warehouse_detail' stock.warehouse.pk %}">Back to {{ stock.warehouse.code }}</a>
+<h1 class="h4 brand my-3">{{ stock.product.name }} <small class="text-muted">{{ stock.product.sku }} at {{ stock.warehouse.code }}</small></h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card card-body anim-rise"><span class="small text-muted">On hand</span><span class="fs-3 fw-bold brand">{{ stock.quantity }}</span></div></div>
+    <div class="col-md-4"><div class="card card-body anim-rise"><span class="small text-muted">Reserved for orders</span><span class="fs-3 fw-bold brand">{{ stock.reserved_quantity }}</span></div></div>
+    <div class="col-md-4"><div class="card card-body anim-rise"><span class="small text-muted">Available</span><span class="fs-3 fw-bold brand">{{ stock.available_quantity }}</span></div></div>
+</div>
+
+<form method="post" action="{% url 'inventory:stock_move' stock.pk %}" class="card card-body mb-3 anim-rise">
+    {% csrf_token %}
+    <h2 class="h6 brand">Record a change</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="{{ form.movement_type.id_for_label }}">Type</label>
+            {{ form.movement_type }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="{{ form.quantity.id_for_label }}">Quantity</label>
+            {{ form.quantity }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="{{ form.reference.id_for_label }}">Reference</label>
+            {{ form.reference }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="{{ form.note.id_for_label }}">Note</label>
+            {{ form.note }}
+        </div>
+        <div class="col-md-1"><button class="btn btn-primary w-100 hover-btn">Save</button></div>
+    </div>
+    <small class="text-muted mt-2">Stock in and stock out use a positive number. For an adjustment, use a minus sign to reduce stock.</small>
+</form>
+
+<div class="card table-responsive anim-rise">
+    <table class="table mb-0">
+        <thead class="table-primary">
+            <tr><th>Date</th><th>Type</th><th>Change</th><th>Balance after</th><th>Reference</th><th>Note</th><th>By</th></tr>
+        </thead>
+        <tbody>
+            {% for row in movements %}
+            <tr>
+                <td>{{ row.created_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ row.get_movement_type_display }}</td>
+                <td class="{% if row.quantity > 0 %}text-success{% else %}text-danger{% endif %}">{% if row.quantity > 0 %}+{% endif %}{{ row.quantity }}</td>
+                <td>{{ row.balance_after }}</td>
+                <td>{{ row.reference|default:"-" }}</td>
+                <td>{{ row.note|default:"-" }}</td>
+                <td>{{ row.created_by.full_name }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted">No stock changes yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
