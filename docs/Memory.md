@@ -97,3 +97,8 @@ Distributor-Dealer-Order-Management-Portal/
 ## 11. Next Task
 
 Task 2.4: build login and logout pages.
+
+## Decision log
+
+- Phase 6.1 (mentor): no order can be cancelled after approval, by anyone. Before approval, a buyer may cancel.
+- Phase 6.4: stock is checked when the order is placed and reserved when the company approves it.
