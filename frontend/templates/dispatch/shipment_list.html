@@ -10,7 +10,7 @@
         <tbody>
             {% for item in shipments %}
             <tr>
-                <td>{{ item.shipment_number }}</td>
+                <td>{{ item.shipment_number }}<br><a href="{% url 'dispatch:challan' item.pk %}">Challan</a> | <a href="{% url 'dispatch:proof' item.pk %}">Proof</a></td>
                 <td>{{ item.order.order_number }}</td>
                 <td>{{ item.order.customer.company_name }}</td>
                 <td>{{ item.transporter }}</td>

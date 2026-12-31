@@ -15,7 +15,7 @@ from apps.orders.services import create_order
 from apps.orders.submit_services import submit_order
 from apps.products.models import Category, Product
 
-from .models import Shipment
+from .models import ProofOfDelivery, Shipment
 from .picking import start_picking
 from .shipping import dispatch_order, update_delivery
 
@@ -99,6 +99,10 @@ class ShippingTests(TestCase):
         order = self.packed_order()
         shipment = dispatch_order(order.pk, "Bluepeak", "", self.manager)
         update_delivery(shipment.pk, "in_transit", self.manager)
+        ProofOfDelivery.objects.create(
+            shipment=shipment, received_by_name="Test Receiver", stored_name="proof.png",
+            original_name="proof.png", content_type="image/png", size=10, uploaded_by=self.manager,
+        )
         update_delivery(shipment.pk, "delivered", self.manager)
         order.refresh_from_db()
         shipment.refresh_from_db()

@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Challan {{ shipment.shipment_number }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'dispatch:shipments' %}">Back to shipments</a>
+<div class="card card-body anim-rise mt-3">
+    <h1 class="h4 brand">Delivery challan {{ shipment.shipment_number }}</h1>
+    <dl class="row mb-3">
+        <dt class="col-sm-3">Order</dt><dd class="col-sm-9">{{ order.order_number }}</dd>
+        <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ order.customer.company_name }}</dd>
+        <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ order.customer.address }}, {{ order.customer.city }} {{ order.customer.pincode }}</dd>
+        <dt class="col-sm-3">Transporter</dt><dd class="col-sm-9">{{ shipment.transporter }}</dd>
+        <dt class="col-sm-3">Tracking</dt><dd class="col-sm-9">{{ shipment.tracking_number|default:"-" }}</dd>
+    </dl>
+    <table class="table">
+        <thead class="table-primary"><tr><th>SKU</th><th>Product</th><th>Unit</th><th>Quantity</th></tr></thead>
+        <tbody>
+            {% for line in items %}
+            <tr><td>{{ line.product.sku }}</td><td>{{ line.product.name }}</td><td>{{ line.product.get_unit_display }}</td><td>{{ line.quantity }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="small text-muted">Please check the goods and sign the proof of delivery.</p>
+    <button class="btn btn-outline-secondary" onclick="window.print()">Print challan</button>
+</div>
+{% endblock %}

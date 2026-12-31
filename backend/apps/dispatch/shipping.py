@@ -9,7 +9,7 @@ from apps.inventory.reservation_services import dispatch_reservation
 from apps.orders.models import Order, OrderStatus
 from apps.orders.services import change_order_status
 
-from .models import Shipment
+from .models import ProofOfDelivery, Shipment
 
 
 @transaction.atomic
@@ -58,6 +58,8 @@ def update_delivery(shipment_id, action, user, reason=""):
     if action == "failed" and not reason.strip():
         raise ValidationError("Give the reason the delivery failed.")
 
+    if new_status == OrderStatus.DELIVERED and not ProofOfDelivery.objects.filter(shipment=shipment).exists():
+        raise ValidationError("Upload the signed proof of delivery before marking this as delivered.")
     change_order_status(shipment.order_id, new_status, user, reason.strip() or "Delivery update")
     shipment.status = new_status
     if new_status == OrderStatus.DELIVERED:

@@ -40,3 +40,21 @@ class Shipment(models.Model):
 
     def __str__(self):
         return f"{self.shipment_number or 'New'} ({self.get_status_display()})"
+
+
+class ProofOfDelivery(models.Model):
+    """The signed photo or PDF that proves the customer received the goods. One per shipment."""
+
+    shipment = models.OneToOneField(Shipment, on_delete=models.PROTECT, related_name="proof")
+    received_by_name = models.CharField(max_length=100)
+    stored_name = models.CharField(max_length=80, unique=True)  # random name on disk
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=50)
+    size = models.PositiveIntegerField()
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Proof for {self.shipment.shipment_number} (received by {self.received_by_name})"

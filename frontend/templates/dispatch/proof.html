@@ -1,0 +1,23 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Proof of delivery {{ shipment.shipment_number }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'dispatch:shipments' %}">Back to shipments</a>
+<h1 class="h4 brand my-3">Proof of delivery: {{ shipment.shipment_number }}</h1>
+
+{% if proof %}
+<div class="card card-body anim-rise mb-3">
+    <p class="mb-1"><strong>Received by:</strong> {{ proof.received_by_name }}</p>
+    <p class="mb-1"><strong>Uploaded:</strong> {{ proof.uploaded_at|date:"d-m-Y H:i" }} by {{ proof.uploaded_by.full_name }}</p>
+    <a class="btn btn-outline-primary btn-sm mt-2" href="{% url 'dispatch:proof_file' proof.pk %}" target="_blank">Open the signed proof</a>
+</div>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="card card-body anim-rise" style="max-width:560px;">
+    {% csrf_token %}
+    <label class="form-label" for="{{ form.received_by_name.id_for_label }}">Received by (name) *</label>
+    {{ form.received_by_name }}
+    <label class="form-label mt-3" for="{{ form.file.id_for_label }}">Signed proof *</label>
+    {{ form.file }}
+    <button class="btn btn-primary hover-btn mt-3">Save proof</button>
+</form>
+{% endif %}
+{% endblock %}
