@@ -136,3 +136,9 @@ PRODUCT_IMAGE_ROOT = BASE_DIR / "media" / "products"
 
 # Signed delivery proofs. Stored in backend/media, which Git ignores.
 DELIVERY_PROOF_ROOT = BASE_DIR / "media" / "proofs"
+
+# Faster tests: a quick password hasher, used only while tests run.
+# The live site keeps Django's secure hasher.
+import sys
+if "test" in sys.argv:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
