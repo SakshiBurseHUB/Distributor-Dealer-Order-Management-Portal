@@ -64,13 +64,13 @@
 
 ## Phase 6: Order Management
 
-- [ ] 6.1 Order models and status history
-- [ ] 6.2 Product selection and draft orders
-- [ ] 6.3 Totals, discounts and GST
-- [ ] 6.4 MOQ, stock and credit checks
-- [ ] 6.5 Place, edit and cancel orders
-- [ ] 6.6 Approve, reject and hold orders
-- [ ] 6.7 Test orders placed at the same time
+- [x] 6.1 Order models and status history
+- [x] 6.2 Product selection and draft orders
+- [x] 6.3 Totals, discounts and GST
+- [x] 6.4 MOQ, stock and credit checks
+- [x] 6.5 Place, edit and cancel orders
+- [x] 6.6 Approve, reject and hold orders
+- [x] 6.7 Test orders placed at the same time
 
 **Done when:** A dealer can place an order and the company can approve it.
 
