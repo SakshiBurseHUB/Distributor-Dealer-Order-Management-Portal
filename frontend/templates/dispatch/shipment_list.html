@@ -15,7 +15,7 @@
                 <td>{{ item.order.customer.company_name }}</td>
                 <td>{{ item.transporter }}</td>
                 <td>{{ item.tracking_number|default:"-" }}</td>
-                <td>{{ item.get_status_display }}{% if item.failure_reason %} <small class="text-danger">({{ item.failure_reason }})</small>{% endif %}</td>
+                <td>{{ item.get_status_display }}{% if item.failure_reason %} <small class="text-danger">({{ item.failure_reason }})</small>{% endif %}<br><small class="{% if item.is_delayed %}text-danger fw-bold{% else %}text-muted{% endif %}">Expected {{ item.expected_date|date:"d-m-Y"|default:"-" }}{% if item.is_delayed %} &middot; DELAYED{% endif %}</small></td>
                 <td>
                     <div class="d-flex flex-wrap gap-1">
                     {% if item.status == 'DISPATCHED' %}

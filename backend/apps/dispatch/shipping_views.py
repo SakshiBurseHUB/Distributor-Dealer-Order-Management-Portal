@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -17,7 +19,10 @@ from .shipping import dispatch_order, update_delivery
 def shipment_list(request):
     require_picking_role(request.user)
     return render(request, "dispatch/shipment_list.html", {
-        "shipments": Shipment.objects.select_related("order__customer")[:200],
+        "shipments": sorted(
+            Shipment.objects.select_related("order__customer")[:200],
+            key=lambda s: (not s.is_delayed, s.expected_date or date.max),
+        ),
     })
 
 

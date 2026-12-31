@@ -1,5 +1,7 @@
 """Dispatch and delivery. Stock leaves the warehouse only through the reservations."""
 
+from datetime import timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -10,6 +12,9 @@ from apps.orders.models import Order, OrderStatus
 from apps.orders.services import change_order_status
 
 from .models import ProofOfDelivery, Shipment
+
+# The company's standard delivery promise, in days after dispatch
+DEFAULT_DELIVERY_DAYS = 5
 
 
 @transaction.atomic
@@ -32,6 +37,7 @@ def dispatch_order(order_id, transporter, tracking_number, user):
     shipment = Shipment.objects.create(
         order=order, transporter=transporter[:100],
         tracking_number=(tracking_number or "").strip()[:60], dispatched_by=user,
+        expected_date=timezone.localdate() + timedelta(days=DEFAULT_DELIVERY_DAYS),
     )
     change_order_status(order.pk, OrderStatus.DISPATCHED, user,
                         f"Dispatched with {shipment.transporter}")

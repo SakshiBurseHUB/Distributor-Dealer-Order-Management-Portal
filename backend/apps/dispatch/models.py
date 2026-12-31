@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models, transaction
+from django.utils import timezone
 
 from apps.orders.models import OrderStatus
 
@@ -27,9 +28,19 @@ class Shipment(models.Model):
     )
     dispatched_at = models.DateTimeField(auto_now_add=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
+    expected_date = models.DateField(null=True, blank=True)  # empty for older shipments
 
     class Meta:
         ordering = ["-dispatched_at", "-pk"]
+
+    @property
+    def is_delayed(self):
+        """Past the expected date and not yet delivered."""
+        return bool(
+            self.expected_date
+            and self.status != OrderStatus.DELIVERED
+            and self.expected_date < timezone.localdate()
+        )
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
