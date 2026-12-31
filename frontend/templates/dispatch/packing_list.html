@@ -35,5 +35,16 @@
     <button class="btn btn-primary hover-btn">Start picking</button>
 </form>
 {% endif %}
+{% if order.status == 'PICKING_PACKING' %}
+<form method="post" action="{% url 'dispatch:dispatch' order.pk %}" class="card card-body mt-3" style="max-width:560px;">
+    {% csrf_token %}
+    <h2 class="h6 brand">Dispatch the order</h2>
+    <label class="form-label" for="transporter">Transporter *</label>
+    <input class="form-control mb-2" id="transporter" name="transporter" maxlength="100" required>
+    <label class="form-label" for="tracking_number">Tracking number</label>
+    <input class="form-control mb-3" id="tracking_number" name="tracking_number" maxlength="60">
+    <button class="btn btn-success hover-btn">Dispatch</button>
+</form>
+{% endif %}
 <button class="btn btn-outline-secondary mt-3" onclick="window.print()">Print packing list</button>
 {% endblock %}
