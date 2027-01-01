@@ -58,6 +58,7 @@ class InvoiceTests(TestCase):
         approve_order(order.pk, self.admin)
         start_picking(order.pk, self.manager)
         dispatch_order(order.pk, "Bluepeak", "", self.manager)
+        order.refresh_from_db()
         return order
 
     def test_invoice_is_issued_at_dispatch_with_a_number(self):
