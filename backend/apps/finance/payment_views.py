@@ -22,6 +22,7 @@ def invoice_payments(request, pk):
         "invoice": invoice,
         "payments": invoice.payments.select_related("recorded_by"),
         "form": PaymentForm(),
+        "credit_notes": invoice.credit_notes.select_related("issued_by"),
     })
 
 

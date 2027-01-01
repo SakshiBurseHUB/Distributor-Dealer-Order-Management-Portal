@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import payment_views, pdf_views, views
+from . import credit_views, payment_views, pdf_views, views
 
 app_name = "finance"
 
@@ -11,4 +11,5 @@ urlpatterns = [
     path("invoices/<int:pk>/payments/", payment_views.invoice_payments, name="invoice_payments"),
     path("invoices/<int:pk>/payments/add/", payment_views.add_payment, name="add_payment"),
     path("overdue/", payment_views.overdue_list, name="overdue"),
+    path("invoices/<int:pk>/credit-note/", credit_views.add_credit_note, name="add_credit_note"),
 ]

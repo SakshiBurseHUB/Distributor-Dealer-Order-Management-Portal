@@ -35,8 +35,12 @@ class Invoice(models.Model):
         return self.payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
 
     @property
+    def credited_amount(self):
+        return self.credit_notes.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+
+    @property
     def balance_due(self):
-        return self.grand_total - self.paid_amount
+        return self.grand_total - self.paid_amount - self.credited_amount
 
     @property
     def payment_status(self):
@@ -106,3 +110,39 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.amount} for {self.invoice} ({self.get_method_display()})"
+
+
+class CreditNote(models.Model):
+    """Reduces what the customer owes. The original invoice is never changed.
+
+    The amount includes GST. Its tax parts are saved too, so the GST figures stay correct.
+    """
+
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="credit_notes")
+    credit_note_number = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    taxable_part = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    cgst_part = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    sgst_part = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    igst_part = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    reason = models.CharField(max_length=255)
+    issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+    )
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-issued_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="finance_credit_note_positive"),
+        ]
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if not self.credit_note_number:
+                self.credit_note_number = f"CN-{self.pk:06d}"
+                CreditNote.objects.filter(pk=self.pk).update(credit_note_number=self.credit_note_number)
+
+    def __str__(self):
+        return f"{self.credit_note_number or 'New'} for {self.invoice}"
