@@ -2,13 +2,17 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from .models import Invoice, InvoiceLine
 
 PAISE = Decimal("0.01")
 HUNDRED = Decimal("100")
+PAYMENT_DAYS = 30  # the company's standard credit period; change if the mentor agrees another
 
 
 def _money(value):
@@ -41,6 +45,7 @@ def create_invoice(order, user):
         customer_address=f"{customer.address}, {customer.city}, {customer.state} {customer.pincode}",
         supplier_state=company_state,
         place_of_supply=customer.state,
+        due_date=timezone.localdate() + timedelta(days=PAYMENT_DAYS),
         issued_by=user,
     )
 

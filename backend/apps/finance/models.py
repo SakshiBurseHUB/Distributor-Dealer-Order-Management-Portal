@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models, transaction
+from django.db.models import Sum
+from django.utils import timezone
 
 
 class Invoice(models.Model):
@@ -19,6 +21,7 @@ class Invoice(models.Model):
     sgst_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     igst_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     grand_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    due_date = models.DateField(null=True, blank=True)
     issued_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
     )
@@ -26,6 +29,25 @@ class Invoice(models.Model):
 
     class Meta:
         ordering = ["-issued_at", "-pk"]
+
+    @property
+    def paid_amount(self):
+        return self.payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+
+    @property
+    def balance_due(self):
+        return self.grand_total - self.paid_amount
+
+    @property
+    def payment_status(self):
+        if self.balance_due <= 0:
+            return "Paid"
+        return "Part paid" if self.paid_amount > 0 else "Unpaid"
+
+    @property
+    def is_overdue(self):
+        return bool(self.due_date and self.balance_due > 0
+                    and self.due_date < timezone.localdate())
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
@@ -54,3 +76,33 @@ class InvoiceLine(models.Model):
 
     def __str__(self):
         return f"{self.sku} x {self.quantity}"
+
+
+class Payment(models.Model):
+    """Money received against an invoice. Payments are never edited or deleted."""
+
+    class Method(models.TextChoices):
+        CASH = "CASH", "Cash"
+        BANK_TRANSFER = "BANK_TRANSFER", "Bank transfer"
+        CHEQUE = "CHEQUE", "Cheque"
+        UPI = "UPI", "UPI"
+        OTHER = "OTHER", "Other"
+
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="payments")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    method = models.CharField(max_length=20, choices=Method.choices)
+    reference = models.CharField(max_length=60, blank=True)
+    paid_on = models.DateField()
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-paid_on", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="finance_payment_positive"),
+        ]
+
+    def __str__(self):
+        return f"{self.amount} for {self.invoice} ({self.get_method_display()})"

@@ -81,8 +81,9 @@ class Customer(models.Model):
 
     @property
     def outstanding_amount(self):
-        """Unpaid invoice total. Phase 8 (invoices) will replace this with real figures."""
-        return Decimal("0.00")
+        """Total still owed on all invoices (task 8.3)."""
+        from apps.finance.balances import customer_outstanding  # local import avoids a cycle
+        return customer_outstanding(self)
 
     @property
     def available_credit(self):

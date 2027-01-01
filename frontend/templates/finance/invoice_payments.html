@@ -1,0 +1,42 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Payments {{ invoice.invoice_number }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'finance:invoice_detail' invoice.pk %}">Back to invoice</a>
+<h1 class="h4 brand my-3">Payments: {{ invoice.invoice_number }} <small class="text-muted">{{ invoice.customer_name }}</small></h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="card card-body anim-rise"><span class="small text-muted">Invoice total</span><span class="fs-4 fw-bold brand">{{ invoice.grand_total }}</span></div></div>
+    <div class="col-md-3"><div class="card card-body anim-rise"><span class="small text-muted">Received</span><span class="fs-4 fw-bold brand">{{ invoice.paid_amount }}</span></div></div>
+    <div class="col-md-3"><div class="card card-body anim-rise"><span class="small text-muted">Balance due</span><span class="fs-4 fw-bold brand">{{ invoice.balance_due }}</span></div></div>
+    <div class="col-md-3"><div class="card card-body anim-rise"><span class="small text-muted">Status</span><span class="fs-5 fw-bold">{{ invoice.payment_status }}</span><br><small class="{% if invoice.is_overdue %}text-danger fw-bold{% else %}text-muted{% endif %}">Due {{ invoice.due_date|date:"d-m-Y" }}{% if invoice.is_overdue %} &middot; OVERDUE{% endif %}</small></div></div>
+</div>
+
+{% if invoice.balance_due > 0 %}
+<form method="post" action="{% url 'finance:add_payment' invoice.pk %}" class="card card-body mb-3 anim-rise">
+    {% csrf_token %}
+    <h2 class="h6 brand">Record a payment</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label" for="{{ form.amount.id_for_label }}">Amount</label>{{ form.amount }}</div>
+        <div class="col-md-2"><label class="form-label" for="{{ form.method.id_for_label }}">Method</label>{{ form.method }}</div>
+        <div class="col-md-3"><label class="form-label" for="{{ form.reference.id_for_label }}">Reference</label>{{ form.reference }}</div>
+        <div class="col-md-3"><label class="form-label" for="{{ form.paid_on.id_for_label }}">Date received</label>{{ form.paid_on }}</div>
+        <div class="col-md-2"><button class="btn btn-primary w-100 hover-btn">Save</button></div>
+    </div>
+</form>
+{% else %}
+<div class="alert alert-success">This invoice is fully paid.</div>
+{% endif %}
+
+<div class="card table-responsive anim-rise">
+    <table class="table mb-0">
+        <thead class="table-primary"><tr><th>Date received</th><th>Amount</th><th>Method</th><th>Reference</th><th>Recorded by</th></tr></thead>
+        <tbody>
+            {% for p in payments %}
+            <tr><td>{{ p.paid_on|date:"d-m-Y" }}</td><td>{{ p.amount }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference|default:"-" }}</td><td>{{ p.recorded_by.full_name }}</td></tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No payments yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

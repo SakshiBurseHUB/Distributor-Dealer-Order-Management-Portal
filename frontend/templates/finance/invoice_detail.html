@@ -36,6 +36,7 @@
         <dt class="col-8">IGST</dt><dd class="col-4">{{ invoice.igst_total }}</dd>
         <dt class="col-8">Grand total (INR)</dt><dd class="col-4 fw-bold brand">{{ invoice.grand_total }}</dd>
     </dl>
+    <a class="btn btn-outline-primary mt-3" href="{% url 'finance:invoice_payments' invoice.pk %}">Payments</a>
     <a class="btn btn-primary mt-3 hover-btn" href="{% url 'finance:invoice_pdf' invoice.pk %}">Download PDF</a>
     <button class="btn btn-outline-secondary mt-3" onclick="window.print()">Print invoice</button>
 </div>
