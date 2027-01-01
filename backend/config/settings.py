@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.inventory",
     "apps.orders",
     "apps.dispatch",
+    "apps.finance",
 ]
 
 MIDDLEWARE = [
@@ -142,3 +143,6 @@ DELIVERY_PROOF_ROOT = BASE_DIR / "media" / "proofs"
 import sys
 if "test" in sys.argv:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# The company's registered state. Used to choose CGST+SGST or IGST.
+COMPANY_STATE = "Maharashtra"

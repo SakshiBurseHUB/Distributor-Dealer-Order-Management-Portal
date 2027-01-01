@@ -1,0 +1,41 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ invoice.invoice_number }} | Order Portal{% endblock %}
+{% block page %}
+<a href="{% url 'finance:invoice_list' %}">Back to invoices</a>
+<div class="card card-body anim-rise mt-3">
+    <div class="d-flex justify-content-between flex-wrap">
+        <h1 class="h4 brand">Tax invoice {{ invoice.invoice_number }}</h1>
+        <div class="text-end">Order {{ invoice.order.order_number }}<br>Issued {{ invoice.issued_at|date:"d-m-Y" }}</div>
+    </div>
+    <dl class="row mt-3">
+        <dt class="col-sm-3">Bill to</dt><dd class="col-sm-9">{{ invoice.customer_name }}<br>{{ invoice.customer_address }}</dd>
+        <dt class="col-sm-3">Customer GSTIN</dt><dd class="col-sm-9">{{ invoice.customer_gstin|default:"Not provided" }}</dd>
+        <dt class="col-sm-3">Place of supply</dt><dd class="col-sm-9">{{ invoice.place_of_supply }}</dd>
+    </dl>
+
+    <table class="table">
+        <thead class="table-primary">
+            <tr><th>SKU</th><th>Item</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Taxable</th><th>GST</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr>
+                <td>{{ line.sku }}</td><td>{{ line.description }}</td><td>{{ line.quantity }}</td>
+                <td>{{ line.unit_price }}</td><td>{{ line.discount_percent }}%</td><td>{{ line.taxable_value }}</td>
+                <td>{{ line.gst_percent }}%</td><td>{{ line.cgst }}</td><td>{{ line.sgst }}</td><td>{{ line.igst }}</td>
+                <td>{{ line.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <dl class="row text-end mb-0">
+        <dt class="col-8">Taxable amount</dt><dd class="col-4">{{ invoice.taxable_amount }}</dd>
+        <dt class="col-8">CGST</dt><dd class="col-4">{{ invoice.cgst_total }}</dd>
+        <dt class="col-8">SGST</dt><dd class="col-4">{{ invoice.sgst_total }}</dd>
+        <dt class="col-8">IGST</dt><dd class="col-4">{{ invoice.igst_total }}</dd>
+        <dt class="col-8">Grand total (INR)</dt><dd class="col-4 fw-bold brand">{{ invoice.grand_total }}</dd>
+    </dl>
+    <button class="btn btn-outline-secondary mt-3" onclick="window.print()">Print invoice</button>
+</div>
+{% endblock %}

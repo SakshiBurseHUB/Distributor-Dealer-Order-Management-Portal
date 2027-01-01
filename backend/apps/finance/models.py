@@ -1,0 +1,56 @@
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import models, transaction
+
+
+class Invoice(models.Model):
+    """The GST tax invoice for a dispatched order. Its figures are fixed once issued."""
+
+    order = models.OneToOneField("orders.Order", on_delete=models.PROTECT, related_name="invoice")
+    invoice_number = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
+    customer_name = models.CharField(max_length=200)
+    customer_gstin = models.CharField(max_length=15, blank=True)
+    customer_address = models.TextField(blank=True)
+    supplier_state = models.CharField(max_length=100)
+    place_of_supply = models.CharField(max_length=100)
+    taxable_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    cgst_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    sgst_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    igst_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    grand_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+    )
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-issued_at", "-pk"]
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if not self.invoice_number:
+                self.invoice_number = f"INV-{self.pk:06d}"
+                Invoice.objects.filter(pk=self.pk).update(invoice_number=self.invoice_number)
+
+    def __str__(self):
+        return self.invoice_number or "New invoice"
+
+
+class InvoiceLine(models.Model):
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="lines")
+    sku = models.CharField(max_length=40)
+    description = models.CharField(max_length=200)
+    quantity = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0"))
+    taxable_value = models.DecimalField(max_digits=14, decimal_places=2)
+    gst_percent = models.PositiveSmallIntegerField()
+    cgst = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    sgst = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    igst = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    line_total = models.DecimalField(max_digits=14, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.sku} x {self.quantity}"

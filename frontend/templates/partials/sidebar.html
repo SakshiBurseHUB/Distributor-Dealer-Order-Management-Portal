@@ -45,6 +45,10 @@
         <a class="side-link {% if request.resolver_match.namespace == 'dispatch' %}active{% endif %}"
            href="{% url 'dispatch:picking_list' %}">Picking</a>
         {% endif %}
+        {% if user.role == 'COMPANY_ADMIN' or user.role == 'FINANCE_MANAGER' %}
+        <a class="side-link {% if request.resolver_match.namespace == 'finance' %}active{% endif %}"
+           href="{% url 'finance:invoice_list' %}">Invoices</a>
+        {% endif %}
         {% if user.can_manage_network or user.role == 'DISTRIBUTOR' %}
         <a class="side-link {% if 'dealer' in request.resolver_match.url_name %}active{% endif %}"
            href="{% url 'network:dealer_list' %}">Dealers</a>

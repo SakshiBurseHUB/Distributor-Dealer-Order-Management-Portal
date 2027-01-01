@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.inventory.models import StockReservation
 from apps.inventory.reservation_services import dispatch_reservation
 from apps.orders.models import Order, OrderStatus
+from apps.finance.services import create_invoice
 from apps.orders.services import change_order_status
 
 from .models import ProofOfDelivery, Shipment
@@ -41,6 +42,7 @@ def dispatch_order(order_id, transporter, tracking_number, user):
     )
     change_order_status(order.pk, OrderStatus.DISPATCHED, user,
                         f"Dispatched with {shipment.transporter}")
+    create_invoice(order, user)  # the GST invoice is issued at dispatch
     return shipment
 
 
