@@ -76,10 +76,10 @@
 
 ## Phase 7: Fulfilment and Dispatch
 
-- [ ] 7.1 Assign warehouse, pick, pack and create packing list
-- [ ] 7.2 Dispatch, transporter and tracking number
-- [ ] 7.3 Delivery status, challan and proof of delivery
-- [ ] 7.4 Deduct stock after dispatch and test
+- [x] 7.1 Assign warehouse, pick, pack and create packing list
+- [x] 7.2 Dispatch, transporter and tracking number
+- [x] 7.3 Delivery status, challan and proof of delivery
+- [x] 7.4 Deduct stock after dispatch and test
 
 **Done when:** An approved order can be delivered.
 
