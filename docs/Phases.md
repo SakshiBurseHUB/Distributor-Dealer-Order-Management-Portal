@@ -80,6 +80,7 @@
 - [x] 7.2 Dispatch, transporter and tracking number
 - [x] 7.3 Delivery status, challan and proof of delivery
 - [x] 7.4 Deduct stock after dispatch and test
+- [x] 7.5 Expected delivery dates and delay alerts
 
 **Done when:** An approved order can be delivered.
 
